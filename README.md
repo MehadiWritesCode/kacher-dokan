@@ -1,36 +1,187 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🏪 Parar-Dokan (পাড়ার দোকান)
 
-## Getting Started
+> Hyperlocal marketplace connecting neighborhood shops with nearby customers.
+> Shops set their own delivery radius, and customers discover them on a map.
 
-First, run the development server:
+![Status](https://img.shields.io/badge/status-in%20development-orange)
+![Next.js](https://img.shields.io/badge/Next.js-App%20Router-black?logo=nextdotjs)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-PostGIS-3ecf8e?logo=supabase&logoColor=white)
+![Tailwind](https://img.shields.io/badge/Tailwind-CSS-38bdf8?logo=tailwindcss&logoColor=white)
+
+**🔗 Live Demo:** _coming soon_
+
+<!-- Add a screenshot or GIF here once the map page is ready -->
+<!-- ![Parar-Dokan screenshot](./public/images/screenshot.png) -->
+
+---
+
+## 💡 The Problem
+
+Neighborhood shops (grocery, pharmacy, stationery, etc.) are where people actually buy daily essentials, but most of them have no online presence. Big delivery platforms don't cover every area and charge high commissions.
+
+## ✅ The Solution
+
+Parar-Dokan lets local shopkeepers create a shop, list products, and define **how far they are willing to deliver**. Customers pick a location and instantly see only the shops that can deliver to them, as markers on a map.
+
+---
+
+## ✨ Features
+
+### Customers
+
+- [ ] Sign up / log in
+- [ ] Select location (GPS, map pin, or search)
+- [ ] Map view with nearby shop markers (only shops whose delivery radius covers the user)
+- [ ] Shop page with products, search, and category filter
+- [ ] Single-shop cart and checkout (Cash on Delivery)
+- [ ] Live order status tracking
+
+### Shopkeepers
+
+- [ ] Shop registration with map location
+- [ ] Custom delivery radius (visualised as a circle on the map)
+- [ ] Product management (add / edit / mark out of stock)
+- [ ] Realtime new-order notifications
+- [ ] Order workflow: Accept → Out for Delivery → Delivered
+- [ ] Open / closed toggle
+
+### Admin
+
+- [ ] Approve or reject new shops
+
+### Roadmap
+
+- [ ] bKash / SSLCommerz payment
+- [ ] Reviews and ratings
+- [ ] Sales analytics dashboard
+- [ ] PWA support for shopkeepers
+- [ ] Bangla / English language toggle
+
+---
+
+## 🧠 How the Core Feature Works
+
+Each shop stores its location and its own `delivery_radius_m` in PostGIS. A customer sees a shop only if they fall **inside that shop's radius**:
+
+```sql
+select *
+from shops
+where is_approved = true
+  and ST_DWithin(
+    location,
+    ST_SetSRID(ST_MakePoint(:customer_lng, :customer_lat), 4326)::geography,
+    delivery_radius_m
+  );
+```
+
+This is exposed as a Supabase RPC function (`nearby_shops`) and backed by a GIST index for fast geo queries.
+
+---
+
+## 🛠 Tech Stack
+
+| Layer      | Technology                              |
+| ---------- | --------------------------------------- |
+| Framework  | Next.js (App Router)                    |
+| Language   | TypeScript                              |
+| Styling    | Tailwind CSS                            |
+| Database   | Supabase (PostgreSQL + PostGIS)         |
+| Auth       | Supabase Auth                           |
+| Realtime   | Supabase Realtime                       |
+| Storage    | Supabase Storage                        |
+| Maps       | Leaflet + React-Leaflet (OpenStreetMap) |
+| Deployment | Vercel                                  |
+
+---
+
+## 🗂 Project Structure
+
+```
+parar-dokan/
+├── app/
+│   ├── (auth)/             # login, signup
+│   ├── explore/            # map + nearby shops
+│   ├── shop/[id]/          # shop page
+│   ├── cart/, checkout/
+│   ├── orders/             # customer orders
+│   ├── dashboard/          # shopkeeper panel
+│   ├── admin/              # shop approval
+│   └── api/
+├── components/             # map, shop, product, cart, order, layout, ui
+├── lib/supabase/           # client, server, middleware helpers
+├── hooks/                  # useGeolocation, useRealtimeOrders
+├── types/                  # shared + generated DB types
+├── supabase/migrations/    # SQL schema, functions, RLS policies
+└── middleware.ts
+```
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+- Node.js 18+
+- A [Supabase](https://supabase.com) project (enable the **PostGIS** extension)
+
+### Installation
+
+```bash
+git clone https://github.com/YOUR_USERNAME/parar-dokan.git
+cd parar-dokan
+npm install
+```
+
+### Environment variables
+
+Copy the example file and fill in your Supabase keys:
+
+```bash
+cp .env.example .env.local
+```
+
+```env
+NEXT_PUBLIC_SUPABASE_URL=your-project-url
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+```
+
+### Database setup
+
+Run the SQL files in `supabase/migrations/` in order (Supabase SQL Editor or CLI):
+
+1. `001_init.sql`: tables
+2. `002_nearby_shops.sql`: PostGIS function and index
+3. `003_rls.sql`: Row Level Security policies
+
+### Run locally
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 🔐 Security
 
-## Learn More
+- Row Level Security (RLS) is enabled on all tables.
+- Shopkeepers can only read and modify their own shop, products, and orders.
+- Customers can only read their own orders.
 
-To learn more about Next.js, take a look at the following resources:
+---
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 📍 Status
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+This project is under active development. Checked items in the features list are implemented.
 
-## Deploy on Vercel
+---
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## 📄 License
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+MIT
+
+---
+
+Built by [YOUR NAME](https://github.com/YOUR_USERNAME)
