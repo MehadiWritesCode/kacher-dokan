@@ -18,10 +18,15 @@ export default function ThemeToggle() {
       type="button"
       onClick={toggle}
       aria-label={t.common.toggleTheme}
-      className="flex size-9 items-center justify-center rounded-lg border border-border bg-card text-muted transition hover:text-foreground"
+      title={t.common.toggleTheme}
+      className="icon-btn size-10"
     >
-      <Sun className="hidden size-5 dark:block" aria-hidden />
-      <Moon className="size-5 dark:hidden" aria-hidden />
+      <Sun className="size-[18px] dark:hidden" strokeWidth={1.8} aria-hidden />
+      <Moon
+        className="hidden size-[18px] dark:block"
+        strokeWidth={1.8}
+        aria-hidden
+      />
     </button>
   );
 }

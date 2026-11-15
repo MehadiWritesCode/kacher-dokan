@@ -11,6 +11,8 @@ const en = {
     backToLogin: "Back to login",
     continue: "Continue",
     resendIn: "Try again in {s}s",
+    lightMode: "Light mode",
+    darkMode: "Dark mode",
   },
   home: {
     login: "Log in",
@@ -147,6 +149,8 @@ const bn: Dictionary = {
     backToLogin: "লগইনে ফিরে যান",
     continue: "চালিয়ে যান",
     resendIn: "{s} সেকেন্ড পরে আবার চেষ্টা করুন",
+    lightMode: "লাইট মোড",
+    darkMode: "ডার্ক মোড",
   },
   home: {
     login: "লগইন",

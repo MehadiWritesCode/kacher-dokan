@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { MapPin, ShoppingBasket, Truck } from "lucide-react";
+import { MapPin, ShoppingBasket, Store, Truck } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getLocale } from "@/lib/i18n/server";
 import { dictionaries } from "@/lib/i18n/dictionaries";
@@ -8,7 +8,7 @@ import LanguageSwitcher from "@/components/ui/LanguageSwitcher";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import Logo from "@/components/ui/Logo";
 
-const stepIcons = [MapPin, Truck];
+const stepIcons = [MapPin, Store, Truck];
 
 const primaryBtn =
   "inline-flex items-center justify-center rounded-xl bg-primary px-6 py-3 font-semibold text-primary-foreground transition hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/30";
@@ -38,10 +38,11 @@ export default async function HomePage() {
     <div className="flex min-h-dvh flex-col">
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-4 sm:px-6">
         <Link href="/" aria-label={t.common.appName}>
-          <Logo variant="full" priority />
+          <Logo variant="mark" priority className="sm:hidden" />
+          <Logo variant="full" priority className="hidden sm:block" />
         </Link>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3">
           <LanguageSwitcher />
           <ThemeToggle />
           {appHref ? (

@@ -56,7 +56,11 @@ export default async function RootLayout({
   return (
     <html lang={locale} className={hind.variable}>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var t=localStorage.getItem("theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}`,
+          }}
+        />
       </head>
       <body className="min-h-dvh antialiased" suppressHydrationWarning>
         <LocaleProvider locale={locale} dictionary={dictionaries[locale]}>

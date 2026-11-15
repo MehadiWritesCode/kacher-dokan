@@ -53,3 +53,87 @@ body {
   background: var(--background);
   color: var(--foreground);
 }
+
+/* ---------- Icon buttons (theme + language) ---------- */
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  color: #475a50;
+  background: linear-gradient(145deg, #fafcfb, #e7edea);
+  border: 1px solid rgb(15 31 23 / 0.1);
+  box-shadow:
+    3px 4px 9px rgb(15 31 23 / 0.14),
+    -3px -3px 8px rgb(255 255 255 / 1);
+  transition:
+    box-shadow 0.2s ease,
+    color 0.2s ease,
+    transform 0.1s ease;
+}
+.icon-btn:hover {
+  color: var(--foreground);
+}
+.icon-btn:active {
+  transform: scale(0.97);
+  box-shadow:
+    inset 2px 3px 6px rgb(15 31 23 / 0.2),
+    inset -2px -2px 5px rgb(255 255 255 / 0.9);
+}
+.icon-btn:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 3px var(--background),
+    0 0 0 5px var(--primary);
+}
+
+.dark .icon-btn {
+  color: #b7c6be;
+  background: linear-gradient(145deg, #2c333c, #1d2329);
+  border-color: rgb(255 255 255 / 0.08);
+  box-shadow:
+    3px 4px 9px rgb(0 0 0 / 0.55),
+    -2px -2px 6px rgb(255 255 255 / 0.04);
+}
+.dark .icon-btn:hover {
+  color: #ffffff;
+}
+.dark .icon-btn:active {
+  box-shadow:
+    inset 2px 3px 6px rgb(0 0 0 / 0.6),
+    inset -2px -2px 5px rgb(255 255 255 / 0.05);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icon-btn {
+    transition: none;
+  }
+  .icon-btn:active {
+    transform: none;
+  }
+}
+
+/* Dark mode */
+.dark .lang-pill {
+  border: 1px solid rgb(255 255 255 / 0.06);
+}
+.dark .lang-pill-active {
+  background: linear-gradient(180deg, #232a33, #3a414c);
+  color: #e2e7ea;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.7),
+    inset 2px 3px 6px rgb(0 0 0 / 0.55),
+    inset -2px -2px 5px rgb(255 255 255 / 0.05);
+}
+.dark .lang-pill-idle {
+  background: linear-gradient(145deg, #2c333c, #1f252c);
+  color: #94a69c;
+  box-shadow:
+    3px 4px 9px rgb(0 0 0 / 0.55),
+    -2px -2px 6px rgb(255 255 255 / 0.04);
+}
+.dark .lang-pill-idle:hover {
+  color: #e8f0ec;
+}
