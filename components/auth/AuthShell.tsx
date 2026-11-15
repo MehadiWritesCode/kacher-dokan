@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { MapPin, ShieldCheck, Store, Truck } from "lucide-react";
+import { MapPin, ShieldCheck, Truck } from "lucide-react";
 import { useLocale } from "@/components/providers/LocaleProvider";
 import LanguageSwitcher from "@/components/ui/LanguageSwitcher";
 import ThemeToggle from "@/components/ui/ThemeToggle";
+import Logo from "@/components/ui/Logo";
 
 const pointIcons = [MapPin, Truck, ShieldCheck];
 
@@ -22,9 +23,11 @@ export default function AuthShell({
   return (
     <div className="grid min-h-dvh lg:grid-cols-[1fr_minmax(0,1.1fr)]">
       <aside className="hidden flex-col justify-between bg-primary p-12 text-primary-foreground lg:flex">
-        <Link href="/" className="flex items-center gap-2 text-xl font-bold">
-          <Store className="size-7" aria-hidden />
-          {t.common.appName}
+        <Link
+          href="/"
+          className="inline-flex w-fit rounded-2xl bg-white px-4 py-2"
+        >
+          <Logo variant="full" priority />
         </Link>
 
         <div className="space-y-6">
@@ -54,12 +57,8 @@ export default function AuthShell({
 
       <main className="flex flex-col">
         <div className="flex items-center justify-between gap-3 p-4 sm:p-6">
-          <Link
-            href="/"
-            className="flex items-center gap-2 font-bold lg:invisible"
-          >
-            <Store className="size-6 text-primary" aria-hidden />
-            {t.common.appName}
+          <Link href="/" className="lg:invisible">
+            <Logo variant="full" priority />
           </Link>
           <div className="flex items-center gap-2">
             <LanguageSwitcher />

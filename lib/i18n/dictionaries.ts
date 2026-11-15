@@ -11,6 +11,37 @@ const en = {
     backToLogin: "Back to login",
     continue: "Continue",
   },
+  home: {
+    login: "Log in",
+    signup: "Sign up",
+    openApp: "Open app",
+    badge: "Hyperlocal marketplace",
+    title: "Your para's shops, delivered to your door",
+    subtitle:
+      "Discover shops near you on the map, see which ones deliver to your location, and order in a few taps.",
+    ctaExplore: "Find nearby shops",
+    ctaShop: "Open your shop",
+    howTitle: "How it works",
+    steps: [
+      {
+        title: "Pick your location",
+        body: "Use GPS or drop a pin. The map shows shops around you.",
+      },
+      {
+        title: "Choose a shop",
+        body: "You only see shops whose delivery range covers your address.",
+      },
+      {
+        title: "Order and relax",
+        body: "Pay cash on delivery and track your order live.",
+      },
+    ],
+    shopsTitle: "Own a shop?",
+    shopsBody:
+      "Put your shop online in minutes. List your products, set how far you deliver, and receive orders instantly.",
+    shopsCta: "Create a shop account",
+    footer: "Built for neighborhood shops.",
+  },
   brand: {
     tagline: "Your neighborhood shops, now online.",
     description:
@@ -96,6 +127,37 @@ const bn: Dictionary = {
     loading: "অপেক্ষা করুন...",
     backToLogin: "লগইনে ফিরে যান",
     continue: "চালিয়ে যান",
+  },
+  home: {
+    login: "লগইন",
+    signup: "সাইন আপ",
+    openApp: "অ্যাপ খুলুন",
+    badge: "হাইপারলোকাল মার্কেটপ্লেস",
+    title: "আপনার পাড়ার দোকান, পৌঁছে যাবে আপনার দরজায়",
+    subtitle:
+      "ম্যাপে কাছের দোকান খুঁজুন, দেখুন কোন দোকান আপনার এলাকায় ডেলিভারি দেয়, আর কয়েক ট্যাপেই অর্ডার করুন।",
+    ctaExplore: "কাছের দোকান খুঁজুন",
+    ctaShop: "আপনার দোকান খুলুন",
+    howTitle: "কীভাবে কাজ করে",
+    steps: [
+      {
+        title: "লোকেশন বেছে নিন",
+        body: "GPS ব্যবহার করুন বা ম্যাপে পিন দিন। আপনার আশেপাশের দোকান ম্যাপে দেখা যাবে।",
+      },
+      {
+        title: "দোকান বেছে নিন",
+        body: "শুধু সেই দোকানগুলোই দেখবেন, যাদের ডেলিভারি রেঞ্জ আপনার ঠিকানা ছুঁয়েছে।",
+      },
+      {
+        title: "অর্ডার করে নিশ্চিন্ত থাকুন",
+        body: "ক্যাশ অন ডেলিভারিতে দাম দিন আর অর্ডারের অবস্থা লাইভ দেখুন।",
+      },
+    ],
+    shopsTitle: "আপনার কি দোকান আছে?",
+    shopsBody:
+      "কয়েক মিনিটেই দোকান অনলাইনে তুলুন। পণ্য যোগ করুন, কতদূর ডেলিভারি দেবেন ঠিক করুন, আর সঙ্গে সঙ্গে অর্ডার পান।",
+    shopsCta: "দোকানদার অ্যাকাউন্ট খুলুন",
+    footer: "পাড়ার দোকানদারদের জন্য তৈরি।",
   },
   brand: {
     tagline: "আপনার পাড়ার দোকান, এখন অনলাইনে।",
