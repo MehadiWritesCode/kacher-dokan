@@ -1,16 +1,23 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import type { TurnstileInstance } from "@marsidev/react-turnstile";
 import { createClient } from "@/lib/supabase/client";
 import { useLocale } from "@/components/providers/LocaleProvider";
 import AuthShell from "@/components/auth/AuthShell";
 import { FormError, OrDivider, SubmitButton } from "@/components/auth/parts";
+import TurnstileWidget from "@/components/auth/TurnstileWidget";
 import { Field, PasswordField } from "@/components/ui/Field";
 import GoogleButton from "@/components/ui/GoogleButton";
 import { authErrorMessage } from "@/lib/auth/errors";
+import { captchaEnabled } from "@/lib/auth/captcha";
 import { resolveHome, safeNext } from "@/lib/auth/redirect";
+import { useCooldown } from "@/hooks/useCooldown";
+
+const MAX_FAILURES = 5;
+const LOCK_SECONDS = 30;
 
 function LoginForm() {
   const router = useRouter();
@@ -24,9 +31,17 @@ function LoginForm() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [formError, setFormError] = useState("");
+  const [token, setToken] = useState<string | null>(null);
+
+  const turnstile = useRef<TurnstileInstance>(null);
+  const failures = useRef(0);
+  const { remaining, start } = useCooldown();
+  const locked = remaining > 0;
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (locked) return;
+
     setLoading(true);
     setFormError("");
 
@@ -34,10 +49,22 @@ function LoginForm() {
     const { data, error } = await supabase.auth.signInWithPassword({
       email,
       password,
+      options: { captchaToken: token ?? undefined },
     });
 
     if (error || !data.user) {
-      setFormError(authErrorMessage(error?.code, t.auth.errors));
+      failures.current += 1;
+      if (failures.current >= MAX_FAILURES) {
+        failures.current = 0;
+        start(LOCK_SECONDS);
+        setFormError(t.auth.errors.tooManyAttempts);
+      } else {
+        setFormError(
+          authErrorMessage(error?.code, t.auth.errors, error?.message),
+        );
+      }
+      turnstile.current?.reset();
+      setToken(null);
       setLoading(false);
       return;
     }
@@ -89,8 +116,17 @@ function LoginForm() {
             </div>
           </div>
 
+          <TurnstileWidget ref={turnstile} onToken={setToken} />
+
           <FormError message={shownError} />
-          <SubmitButton loading={loading}>{t.auth.login.submit}</SubmitButton>
+          <SubmitButton
+            loading={loading}
+            disabled={locked || (captchaEnabled && !token)}
+          >
+            {locked
+              ? t.common.resendIn.replace("{s}", String(remaining))
+              : t.auth.login.submit}
+          </SubmitButton>
         </form>
 
         <p className="text-center text-sm text-muted">

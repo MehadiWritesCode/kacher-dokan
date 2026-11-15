@@ -10,6 +10,7 @@ const en = {
     loading: "Please wait...",
     backToLogin: "Back to login",
     continue: "Continue",
+    resendIn: "Try again in {s}s",
   },
   home: {
     login: "Log in",
@@ -59,6 +60,18 @@ const en = {
     passwordHint: "At least 8 characters",
     fullName: "Full name",
     continueWithGoogle: "Continue with Google",
+    strength: {
+      label: "Password strength",
+      levels: ["Too weak", "Weak", "Fair", "Good", "Strong"],
+      rules: {
+        length: "At least 8 characters",
+        lower: "A lowercase letter",
+        upper: "An uppercase letter",
+        number: "A number",
+        symbol: "A symbol (e.g. @ # !)",
+        notCommon: "Avoid common words and your own name or email",
+      },
+    },
     login: {
       title: "Welcome back",
       subtitle: "Log in to your account",
@@ -84,6 +97,7 @@ const en = {
       subtitle: "Enter your email and we'll send you a reset link",
       submit: "Send reset link",
       sentTitle: "Check your email",
+      tryAgain: "Send again",
       sentBody:
         "If an account exists for {email}, a password reset link is on its way. Open it in this same browser.",
     },
@@ -111,6 +125,11 @@ const en = {
       oauth: "Google sign-in failed. Please try again.",
       rateLimit: "Too many attempts. Please wait a bit and try again.",
       generic: "Something went wrong. Please try again.",
+      disposableEmail:
+        "Temporary or disposable email addresses aren't allowed. Please use your real email.",
+      captchaFailed: "Verification failed. Please try the check again.",
+      tooManyAttempts: "Too many failed attempts. Try again in a moment.",
+      passwordTooWeak: "Please choose a stronger password.",
     },
   },
 };
@@ -127,6 +146,7 @@ const bn: Dictionary = {
     loading: "অপেক্ষা করুন...",
     backToLogin: "লগইনে ফিরে যান",
     continue: "চালিয়ে যান",
+    resendIn: "{s} সেকেন্ড পরে আবার চেষ্টা করুন",
   },
   home: {
     login: "লগইন",
@@ -176,6 +196,18 @@ const bn: Dictionary = {
     passwordHint: "কমপক্ষে ৮ অক্ষর",
     fullName: "পুরো নাম",
     continueWithGoogle: "Google দিয়ে চালিয়ে যান",
+    strength: {
+      label: "পাসওয়ার্ডের শক্তি",
+      levels: ["খুব দুর্বল", "দুর্বল", "মোটামুটি", "ভালো", "শক্তিশালী"],
+      rules: {
+        length: "কমপক্ষে ৮ অক্ষর",
+        lower: "একটি ছোট হাতের ইংরেজি অক্ষর (a-z)",
+        upper: "একটি বড় হাতের ইংরেজি অক্ষর (A-Z)",
+        number: "একটি সংখ্যা",
+        symbol: "একটি চিহ্ন (যেমন @ # !)",
+        notCommon: "সাধারণ শব্দ এবং নিজের নাম বা ইমেইল এড়িয়ে চলুন",
+      },
+    },
     login: {
       title: "আবার স্বাগতম",
       subtitle: "আপনার অ্যাকাউন্টে লগইন করুন",
@@ -203,6 +235,7 @@ const bn: Dictionary = {
       sentTitle: "ইমেইল চেক করুন",
       sentBody:
         "{email} ঠিকানায় অ্যাকাউন্ট থাকলে পাসওয়ার্ড রিসেট লিংক পাঠানো হয়েছে। লিংকটি এই একই ব্রাউজারে খুলুন।",
+      tryAgain: "আবার পাঠান",
     },
     reset: {
       title: "নতুন পাসওয়ার্ড দিন",
@@ -228,6 +261,12 @@ const bn: Dictionary = {
       oauth: "Google দিয়ে লগইন করা যায়নি। আবার চেষ্টা করুন।",
       rateLimit: "অনেকবার চেষ্টা হয়েছে। একটু অপেক্ষা করে আবার চেষ্টা করুন।",
       generic: "কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।",
+      disposableEmail:
+        "সাময়িক বা ডিসপোজেবল ইমেইল ব্যবহার করা যাবে না। আপনার আসল ইমেইল দিন।",
+      captchaFailed: "যাচাই ব্যর্থ হয়েছে। আবার চেষ্টা করুন।",
+      tooManyAttempts:
+        "অনেকবার ভুল চেষ্টা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।",
+      passwordTooWeak: "আরও শক্তিশালী পাসওয়ার্ড দিন।",
     },
   },
 };

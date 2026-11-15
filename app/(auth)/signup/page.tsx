@@ -1,12 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { MailCheck } from "lucide-react";
+import type { TurnstileInstance } from "@marsidev/react-turnstile";
 import { createClient } from "@/lib/supabase/client";
 import { useLocale } from "@/components/providers/LocaleProvider";
 import AuthShell from "@/components/auth/AuthShell";
+import PasswordStrength from "@/components/auth/PasswordStrength";
+import TurnstileWidget from "@/components/auth/TurnstileWidget";
 import {
   FormError,
   OrDivider,
@@ -17,6 +20,8 @@ import {
 import { Field, PasswordField } from "@/components/ui/Field";
 import GoogleButton from "@/components/ui/GoogleButton";
 import { authErrorMessage } from "@/lib/auth/errors";
+import { captchaEnabled } from "@/lib/auth/captcha";
+import { checkPassword } from "@/lib/auth/password";
 import { homeForRole } from "@/lib/auth/redirect";
 
 type Role = "customer" | "shopkeeper";
@@ -32,9 +37,26 @@ export default function SignupPage() {
   const [loading, setLoading] = useState(false);
   const [formError, setFormError] = useState("");
   const [needsConfirm, setNeedsConfirm] = useState(false);
+  const [token, setToken] = useState<string | null>(null);
+  const turnstile = useRef<TurnstileInstance>(null);
+
+  const strength = useMemo(
+    () =>
+      checkPassword(password, [
+        email.split("@")[0] ?? "",
+        ...fullName.split(/\s+/),
+      ]),
+    [password, email, fullName],
+  );
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+
+    if (!strength.ok) {
+      setFormError(t.auth.errors.passwordTooWeak);
+      return;
+    }
+
     setLoading(true);
     setFormError("");
 
@@ -45,11 +67,14 @@ export default function SignupPage() {
       options: {
         data: { full_name: fullName, role },
         emailRedirectTo: `${window.location.origin}/auth/callback`,
+        captchaToken: token ?? undefined,
       },
     });
 
     if (error) {
-      setFormError(authErrorMessage(error.code, t.auth.errors));
+      setFormError(authErrorMessage(error.code, t.auth.errors, error.message));
+      turnstile.current?.reset();
+      setToken(null);
       setLoading(false);
       return;
     }
@@ -134,18 +159,28 @@ export default function SignupPage() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
-          <PasswordField
-            label={t.auth.password}
-            hint={t.auth.passwordHint}
-            required
-            minLength={8}
-            autoComplete="new-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
+
+          <div className="space-y-3">
+            <PasswordField
+              label={t.auth.password}
+              required
+              minLength={8}
+              autoComplete="new-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+            <PasswordStrength password={password} strength={strength} />
+          </div>
+
+          <TurnstileWidget ref={turnstile} onToken={setToken} />
 
           <FormError message={formError} />
-          <SubmitButton loading={loading}>{t.auth.signup.submit}</SubmitButton>
+          <SubmitButton
+            loading={loading}
+            disabled={!strength.ok || (captchaEnabled && !token)}
+          >
+            {t.auth.signup.submit}
+          </SubmitButton>
         </form>
 
         <p className="text-center text-sm text-muted">

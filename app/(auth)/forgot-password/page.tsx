@@ -1,11 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { MailCheck } from "lucide-react";
+import type { TurnstileInstance } from "@marsidev/react-turnstile";
 import { createClient } from "@/lib/supabase/client";
 import { useLocale } from "@/components/providers/LocaleProvider";
 import AuthShell from "@/components/auth/AuthShell";
+import TurnstileWidget from "@/components/auth/TurnstileWidget";
 import {
   FormError,
   StatusPanel,
@@ -14,6 +16,8 @@ import {
 } from "@/components/auth/parts";
 import { Field } from "@/components/ui/Field";
 import { authErrorMessage } from "@/lib/auth/errors";
+import { captchaEnabled } from "@/lib/auth/captcha";
+import { useCooldown } from "@/hooks/useCooldown";
 
 export default function ForgotPasswordPage() {
   const { t } = useLocale();
@@ -21,23 +25,35 @@ export default function ForgotPasswordPage() {
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
   const [formError, setFormError] = useState("");
+  const [token, setToken] = useState<string | null>(null);
+
+  const turnstile = useRef<TurnstileInstance>(null);
+  const { remaining, start } = useCooldown();
+  const locked = remaining > 0;
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (locked) return;
+
     setLoading(true);
     setFormError("");
 
     const supabase = createClient();
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo: `${window.location.origin}/auth/callback?next=/reset-password`,
+      captchaToken: token ?? undefined,
     });
 
+    turnstile.current?.reset();
+    setToken(null);
+
     if (error) {
-      setFormError(authErrorMessage(error.code, t.auth.errors));
+      setFormError(authErrorMessage(error.code, t.auth.errors, error.message));
       setLoading(false);
       return;
     }
 
+    start(60);
     setSent(true);
     setLoading(false);
   }
@@ -51,9 +67,21 @@ export default function ForgotPasswordPage() {
           title={t.auth.forgot.sentTitle}
         >
           <p>{t.auth.forgot.sentBody.replace("{email}", email)}</p>
-          <Link href="/login" className={linkButtonClass}>
-            {t.common.backToLogin}
-          </Link>
+          <button
+            type="button"
+            onClick={() => setSent(false)}
+            disabled={locked}
+            className="text-sm font-medium text-primary hover:underline disabled:cursor-not-allowed disabled:opacity-60 disabled:no-underline"
+          >
+            {locked
+              ? t.common.resendIn.replace("{s}", String(remaining))
+              : t.auth.forgot.tryAgain}
+          </button>
+          <div>
+            <Link href="/login" className={linkButtonClass}>
+              {t.common.backToLogin}
+            </Link>
+          </div>
         </StatusPanel>
       </AuthShell>
     );
@@ -73,8 +101,17 @@ export default function ForgotPasswordPage() {
           onChange={(e) => setEmail(e.target.value)}
         />
 
+        <TurnstileWidget ref={turnstile} onToken={setToken} />
+
         <FormError message={formError} />
-        <SubmitButton loading={loading}>{t.auth.forgot.submit}</SubmitButton>
+        <SubmitButton
+          loading={loading}
+          disabled={locked || (captchaEnabled && !token)}
+        >
+          {locked
+            ? t.common.resendIn.replace("{s}", String(remaining))
+            : t.auth.forgot.submit}
+        </SubmitButton>
 
         <p className="text-center text-sm">
           <Link

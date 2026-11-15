@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { CircleCheck, LoaderCircle, TriangleAlert } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
@@ -15,6 +15,8 @@ import {
 import { PasswordField } from "@/components/ui/Field";
 import { authErrorMessage } from "@/lib/auth/errors";
 import { resolveHome } from "@/lib/auth/redirect";
+import PasswordStrength from "@/components/auth/PasswordStrength";
+import { checkPassword } from "@/lib/auth/password";
 
 type Status = "checking" | "ready" | "expired" | "done";
 
@@ -26,6 +28,7 @@ export default function ResetPasswordPage() {
   const [loading, setLoading] = useState(false);
   const [formError, setFormError] = useState("");
   const [home, setHome] = useState("/");
+  const strength = useMemo(() => checkPassword(password), [password]);
 
   useEffect(() => {
     createClient()
@@ -36,6 +39,11 @@ export default function ResetPasswordPage() {
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setFormError("");
+
+    if (!strength.ok) {
+      setFormError(t.auth.errors.passwordTooWeak);
+      return;
+    }
 
     if (password !== confirm) {
       setFormError(t.auth.errors.passwordMismatch);
@@ -114,6 +122,7 @@ export default function ResetPasswordPage() {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
+        <PasswordStrength password={password} strength={strength} />
         <PasswordField
           label={t.auth.reset.confirmPassword}
           required
@@ -124,7 +133,9 @@ export default function ResetPasswordPage() {
         />
 
         <FormError message={formError} />
-        <SubmitButton loading={loading}>{t.auth.reset.submit}</SubmitButton>
+        <SubmitButton disabled={!strength.ok} loading={loading}>
+          {t.auth.reset.submit}
+        </SubmitButton>
       </form>
     </AuthShell>
   );

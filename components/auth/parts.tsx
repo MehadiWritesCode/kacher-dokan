@@ -5,16 +5,18 @@ import { useLocale } from "@/components/providers/LocaleProvider";
 
 export function SubmitButton({
   loading,
+  disabled,
   children,
 }: {
   loading: boolean;
+  disabled?: boolean;
   children: React.ReactNode;
 }) {
   const { t } = useLocale();
   return (
     <button
       type="submit"
-      disabled={loading}
+      disabled={loading || disabled}
       className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 font-semibold text-primary-foreground transition hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/30 disabled:cursor-not-allowed disabled:opacity-60"
     >
       {loading ? (
