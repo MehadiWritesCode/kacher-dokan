@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { MapPin, ShieldCheck, Truck } from "lucide-react";
 import { useLocale } from "@/components/providers/LocaleProvider";
@@ -22,22 +23,31 @@ export default function AuthShell({
 
   return (
     <div className="grid min-h-dvh lg:grid-cols-[1fr_minmax(0,1.1fr)]">
-      <aside className="hidden flex-col justify-between bg-primary p-12 text-primary-foreground lg:flex">
-        <Link
-          href="/"
-          className="inline-flex w-fit rounded-2xl bg-white px-4 py-2"
-        >
-          <Logo variant="full" priority />
+      <aside className="relative hidden flex-col justify-between overflow-hidden bg-primary p-12 text-primary-foreground lg:flex">
+        <Image
+          src="/images/auth-bg.jpg"
+          alt=""
+          fill
+          sizes="(min-width: 1024px) 50vw, 0px"
+          className="object-cover object-center"
+        />
+        <div
+          aria-hidden
+          className="absolute inset-0 bg-gradient-to-b from-green-950/85 via-green-900/65 to-green-900/15"
+        />
+
+        <Link href="/" className="relative z-10 inline-flex w-fit">
+          <Logo priority className="size-14 rounded-2xl shadow-lg" />
         </Link>
 
-        <div className="space-y-6">
-          <h2 className="text-4xl font-bold leading-tight">
+        <div className="relative z-10 space-y-6">
+          <h2 className="text-4xl font-bold leading-tight drop-shadow-md">
             {t.brand.tagline}
           </h2>
-          <p className="max-w-md text-lg text-primary-foreground/85">
+          <p className="max-w-md text-lg text-primary-foreground/90 drop-shadow">
             {t.brand.description}
           </p>
-          <ul className="space-y-3">
+          <ul className="space-y-3 drop-shadow">
             {t.brand.points.map((point, i) => {
               const Icon = pointIcons[i] ?? MapPin;
               return (
@@ -52,13 +62,13 @@ export default function AuthShell({
           </ul>
         </div>
 
-        <span />
+        <span className="relative z-10" />
       </aside>
 
       <main className="flex flex-col">
         <div className="flex items-center justify-between gap-3 p-4 sm:p-6">
           <Link href="/" className="lg:invisible">
-            <Logo variant="full" priority />
+            <Logo priority />
           </Link>
           <div className="flex items-center gap-3">
             <LanguageSwitcher />

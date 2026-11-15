@@ -1,37 +1,23 @@
 import Image from "next/image";
 
 type Props = {
-  variant?: "mark" | "full";
   className?: string;
   priority?: boolean;
+  variant?: "mark" | "full";
 };
 
 export default function Logo({
-  variant = "full",
-  className = "",
+  className = "size-10",
   priority = false,
 }: Props) {
-  if (variant === "mark") {
-    return (
-      <Image
-        src="/images/logo-transparent-1024.png"
-        alt="Parar-Dokan"
-        width={1024}
-        height={1024}
-        priority={priority}
-        className={`size-9 ${className}`}
-      />
-    );
-  }
-
   return (
     <Image
-      src="/images/logo-horizontal-1024.png"
+      src="/images/logo.png"
       alt="Parar-Dokan"
-      width={1024}
-      height={300}
+      width={512}
+      height={512}
       priority={priority}
-      className={`h-9 w-auto ${className}`}
+      className={className}
     />
   );
 }
