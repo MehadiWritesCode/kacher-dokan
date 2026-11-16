@@ -4,9 +4,11 @@ import { useId, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { useLocale } from "@/components/providers/LocaleProvider";
 
-const inputClass =
-  "w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-base outline-none transition placeholder:text-muted/60 focus:border-primary focus:ring-4 focus:ring-primary/15";
+// const inputClass =
+//   "w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-base outline-none transition placeholder:text-muted/60 focus:border-primary focus:ring-4 focus:ring-primary/15";
 
+export const inputClass =
+  "w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-base outline-none transition placeholder:text-muted/60 focus:border-primary focus:ring-4 focus:ring-primary/15";
 type FieldProps = React.InputHTMLAttributes<HTMLInputElement> & {
   label: string;
   hint?: string;

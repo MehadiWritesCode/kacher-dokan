@@ -607,6 +607,21 @@ export type Database = {
         Returns: boolean
       }
       geomfromewkt: { Args: { "": string }; Returns: unknown }
+      get_my_shop: {
+        Args: never
+        Returns: {
+          address: string
+          delivery_radius_m: number
+          description: string
+          id: string
+          image_url: string
+          is_approved: boolean
+          is_open: boolean
+          lat: number
+          lng: number
+          name: string
+        }[]
+      }
       gettransactionid: { Args: never; Returns: unknown }
       hook_block_disposable_email: { Args: { event: Json }; Returns: Json }
       is_admin: { Args: never; Returns: boolean }
@@ -676,6 +691,19 @@ export type Database = {
       }
       postgis_version: { Args: never; Returns: string }
       postgis_wagyu_version: { Args: never; Returns: string }
+      save_my_shop: {
+        Args: {
+          p_address?: string
+          p_description?: string
+          p_image_url?: string
+          p_is_open: boolean
+          p_lat: number
+          p_lng: number
+          p_name: string
+          p_radius: number
+        }
+        Returns: string
+      }
       set_shop_approval: {
         Args: { p_approved: boolean; p_shop_id: string }
         Returns: undefined

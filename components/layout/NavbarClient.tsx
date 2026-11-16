@@ -50,6 +50,7 @@ export default function NavbarClient({ user }: { user: NavUser | null }) {
       case "shopkeeper":
         return [
           { href: "/dashboard", label: t.nav.dashboard, exact: true },
+          { href: "/dashboard/shop", label: t.nav.myShop },
           { href: "/dashboard/products", label: t.nav.products },
           { href: "/dashboard/orders", label: t.nav.shopOrders },
         ];
