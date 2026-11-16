@@ -29,7 +29,6 @@ export default function GoogleButton({ label, next, role, onError }: Props) {
       },
     });
 
-    // সফল হলে ব্রাউজার Google-এ চলে যায়, এখানে আর কিছু হয় না
     if (error) {
       setLoading(false);
       onError?.();

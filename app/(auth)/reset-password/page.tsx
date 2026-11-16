@@ -6,6 +6,7 @@ import { CircleCheck, LoaderCircle, TriangleAlert } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useLocale } from "@/components/providers/LocaleProvider";
 import AuthShell from "@/components/auth/AuthShell";
+import PasswordStrength from "@/components/auth/PasswordStrength";
 import {
   FormError,
   StatusPanel,
@@ -14,9 +15,8 @@ import {
 } from "@/components/auth/parts";
 import { PasswordField } from "@/components/ui/Field";
 import { authErrorMessage } from "@/lib/auth/errors";
-import { resolveHome } from "@/lib/auth/redirect";
-import PasswordStrength from "@/components/auth/PasswordStrength";
 import { checkPassword } from "@/lib/auth/password";
+import { resolveHome } from "@/lib/auth/redirect";
 
 type Status = "checking" | "ready" | "expired" | "done";
 
@@ -28,13 +28,23 @@ export default function ResetPasswordPage() {
   const [loading, setLoading] = useState(false);
   const [formError, setFormError] = useState("");
   const [home, setHome] = useState("/");
-  const strength = useMemo(() => checkPassword(password), [password]);
+  const [emailName, setEmailName] = useState("");
 
   useEffect(() => {
     createClient()
       .auth.getUser()
-      .then(({ data }) => setStatus(data.user ? "ready" : "expired"));
+      .then(({ data }) => {
+        setEmailName(data.user?.email?.split("@")[0] ?? "");
+        setStatus(data.user ? "ready" : "expired");
+      });
   }, []);
+
+  const strength = useMemo(
+    () => checkPassword(password, [emailName]),
+    [password, emailName],
+  );
+
+  const mismatch = confirm.length > 0 && password !== confirm;
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -44,7 +54,6 @@ export default function ResetPasswordPage() {
       setFormError(t.auth.errors.passwordTooWeak);
       return;
     }
-
     if (password !== confirm) {
       setFormError(t.auth.errors.passwordMismatch);
       return;
@@ -55,7 +64,9 @@ export default function ResetPasswordPage() {
     const { data, error } = await supabase.auth.updateUser({ password });
 
     if (error || !data.user) {
-      setFormError(authErrorMessage(error?.code, t.auth.errors));
+      setFormError(
+        authErrorMessage(error?.code, t.auth.errors, error?.message),
+      );
       setLoading(false);
       return;
     }
@@ -113,27 +124,40 @@ export default function ResetPasswordPage() {
   return (
     <AuthShell title={t.auth.reset.title} subtitle={t.auth.reset.subtitle}>
       <form onSubmit={onSubmit} className="space-y-4">
-        <PasswordField
-          label={t.auth.reset.newPassword}
-          hint={t.auth.passwordHint}
-          required
-          minLength={8}
-          autoComplete="new-password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
-        <PasswordStrength password={password} strength={strength} />
+        <div className="space-y-3">
+          <PasswordField
+            label={t.auth.reset.newPassword}
+            required
+            minLength={8}
+            autoComplete="new-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+          <PasswordStrength password={password} strength={strength} />
+        </div>
+
         <PasswordField
           label={t.auth.reset.confirmPassword}
           required
           minLength={8}
           autoComplete="new-password"
+          aria-invalid={mismatch}
           value={confirm}
           onChange={(e) => setConfirm(e.target.value)}
         />
+        {mismatch && (
+          <p className="-mt-2 text-xs text-danger">
+            {t.auth.errors.passwordMismatch}
+          </p>
+        )}
 
         <FormError message={formError} />
-        <SubmitButton disabled={!strength.ok} loading={loading}>
+        <SubmitButton
+          loading={loading}
+          disabled={
+            !strength.ok || password !== confirm || confirm.length === 0
+          }
+        >
           {t.auth.reset.submit}
         </SubmitButton>
       </form>
