@@ -100,10 +100,15 @@ export default function LocationPicker({
 
   const valueRef = useRef(value);
   const fittedRef = useRef(false);
+  const radiusRef = useRef(radiusM);
 
   useEffect(() => {
     valueRef.current = value;
   }, [value]);
+
+  useEffect(() => {
+    radiusRef.current = radiusM;
+  }, [radiusM]);
 
   // Keep the whole delivery circle in view
   useEffect(() => {
@@ -116,10 +121,20 @@ export default function LocationPicker({
     fittedRef.current = true;
   }, [map, radiusM]);
 
-  // Re-measure the map after entering or leaving full screen
+  // Re-measure after entering or leaving full screen, then frame the circle again
   useEffect(() => {
     if (!map) return;
-    const id = window.setTimeout(() => map.invalidateSize(), 80);
+    const id = window.setTimeout(() => {
+      map.invalidateSize();
+      const v = valueRef.current;
+      if (v) {
+        map.fitBounds(circleBounds(v, radiusRef.current), {
+          padding: [64, 64],
+          maxZoom: 17,
+          animate: false,
+        });
+      }
+    }, 120);
     return () => window.clearTimeout(id);
   }, [fullscreen, map]);
 
@@ -335,8 +350,8 @@ export default function LocationPicker({
           type="button"
           role="alert"
           onClick={() => setGeoError("")}
-          className={`absolute inset-x-3 z-[1000] rounded-xl bg-danger px-4 py-2.5 text-left text-sm text-white shadow-lg ${
-            fullscreen ? "bottom-[13.5rem]" : "bottom-14"
+          className={`absolute inset-x-3 z-[1000] rounded-xl bg-danger px-4 py-2.5 text-left text-sm text-white shadow-lg md:right-auto md:max-w-sm ${
+            fullscreen ? "bottom-[13.5rem] md:bottom-[13rem]" : "bottom-14"
           }`}
         >
           {geoError}
@@ -347,7 +362,7 @@ export default function LocationPicker({
       {!value ? (
         <div
           className={`pointer-events-none absolute inset-x-3 z-[1000] flex justify-center ${
-            fullscreen ? "bottom-48" : "bottom-3"
+            fullscreen ? "bottom-48 md:bottom-10" : "bottom-3"
           }`}
         >
           <span className="rounded-full bg-foreground/85 px-4 py-2 text-sm font-medium text-background shadow-lg">
@@ -363,14 +378,14 @@ export default function LocationPicker({
         )
       )}
 
-      {/* Full screen sheet */}
+      {/* Full screen: bottom sheet on phones, compact corner card on desktop */}
       {fullscreen && (
-        <div className="absolute inset-x-0 bottom-0 z-[900] space-y-3 rounded-t-3xl border-t border-border bg-card px-5 pb-[calc(1.75rem+env(safe-area-inset-bottom))] pt-4 shadow-2xl">
-          <RadiusSlider value={radiusM} onChange={onRadiusChange} />
+        <div className="absolute inset-x-0 bottom-0 z-[900] space-y-3 rounded-t-3xl border-t border-border bg-card px-5 pb-[calc(1.75rem+env(safe-area-inset-bottom))] pt-4 shadow-2xl md:inset-x-auto md:bottom-8 md:left-4 md:w-80 md:space-y-3 md:rounded-2xl md:border md:px-4 md:pb-4 md:pt-3.5">
+          <RadiusSlider value={radiusM} onChange={onRadiusChange} compact />
           <button
             type="button"
             onClick={() => setFullscreen(false)}
-            className="w-full rounded-xl bg-primary py-3 font-semibold text-primary-foreground transition hover:bg-primary-hover"
+            className="w-full rounded-xl bg-primary py-3 font-semibold text-primary-foreground transition hover:bg-primary-hover md:py-2 md:text-sm"
           >
             {s.done}
           </button>

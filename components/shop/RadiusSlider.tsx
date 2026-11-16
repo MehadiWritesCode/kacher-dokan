@@ -12,9 +12,15 @@ type Props = {
   value: number;
   onChange: (value: number) => void;
   presets?: number[];
+  compact?: boolean;
 };
 
-export default function RadiusSlider({ value, onChange, presets }: Props) {
+export default function RadiusSlider({
+  value,
+  onChange,
+  presets,
+  compact = false,
+}: Props) {
   const { t, locale } = useLocale();
   const s = t.shopForm;
   const id = useId();
@@ -23,13 +29,24 @@ export default function RadiusSlider({ value, onChange, presets }: Props) {
   const km = (m: number) => formatKm(m, locale);
 
   return (
-    <div className="space-y-3">
+    <div className={compact ? "space-y-2" : "space-y-3"}>
       <div className="flex items-baseline justify-between gap-3">
         <label htmlFor={id} className="text-sm font-medium">
           {s.radius}
         </label>
-        <span className="font-num text-2xl font-bold text-primary">
-          {km(value)} <span className="text-base font-semibold">{s.km}</span>
+        <span
+          className={`font-num font-bold text-primary ${
+            compact ? "text-lg" : "text-2xl"
+          }`}
+        >
+          {km(value)}{" "}
+          <span
+            className={
+              compact ? "text-sm font-semibold" : "text-base font-semibold"
+            }
+          >
+            {s.km}
+          </span>
         </span>
       </div>
 
@@ -48,14 +65,16 @@ export default function RadiusSlider({ value, onChange, presets }: Props) {
         }}
       />
 
-      <div className="font-num flex justify-between text-xs text-muted">
-        <span>
-          {km(MIN_RADIUS)} {s.km}
-        </span>
-        <span>
-          {km(MAX_RADIUS)} {s.km}
-        </span>
-      </div>
+      {!compact && (
+        <div className="font-num flex justify-between text-xs text-muted">
+          <span>
+            {km(MIN_RADIUS)} {s.km}
+          </span>
+          <span>
+            {km(MAX_RADIUS)} {s.km}
+          </span>
+        </div>
+      )}
 
       {presets && presets.length > 0 && (
         <div>
