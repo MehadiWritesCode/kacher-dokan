@@ -137,3 +137,47 @@ body {
 .dark .lang-pill-idle:hover {
   color: #e8f0ec;
 }
+
+.range-primary {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 0.5rem;
+  border-radius: 9999px;
+  outline: none;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.range-primary::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 9999px;
+  background: var(--primary);
+  border: 3px solid #fff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+}
+.range-primary::-moz-range-thumb {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 9999px;
+  background: var(--primary);
+  border: 3px solid #fff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+}
+.range-primary:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 30%, transparent);
+}
+
+.leaflet-container {
+  font-family: inherit;
+}
+.dark .leaflet-tile-pane {
+  filter: brightness(0.82) contrast(1.05) saturate(0.9);
+}
+
+@utility font-num {
+  font-family: var(--font-noto-bn), var(--font-hind), ui-sans-serif, sans-serif;
+  font-variant-numeric: lining-nums;
+  line-height: 1.7;
+}

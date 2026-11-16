@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Hind_Siliguri } from "next/font/google";
+import { Hind_Siliguri, Noto_Sans_Bengali } from "next/font/google";
 import "./globals.css";
 import { getLocale } from "@/lib/i18n/server";
 import { dictionaries } from "@/lib/i18n/dictionaries";
@@ -9,6 +9,12 @@ const hind = Hind_Siliguri({
   subsets: ["bengali", "latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-hind",
+  display: "swap",
+});
+
+const notoBn = Noto_Sans_Bengali({
+  subsets: ["bengali"],
+  variable: "--font-noto-bn",
   display: "swap",
 });
 
@@ -54,7 +60,11 @@ export default async function RootLayout({
   const locale = await getLocale();
 
   return (
-    <html lang={locale} className={hind.variable}>
+    <html
+      lang={locale}
+      suppressHydrationWarning
+      className={`${hind.variable} ${notoBn.variable}`}
+    >
       <head>
         <script
           dangerouslySetInnerHTML={{
