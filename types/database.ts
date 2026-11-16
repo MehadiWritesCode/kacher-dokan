@@ -171,6 +171,7 @@ export type Database = {
           name: string
           price: number
           shop_id: string
+          unit: string
         }
         Insert: {
           category?: string | null
@@ -182,6 +183,7 @@ export type Database = {
           name: string
           price: number
           shop_id: string
+          unit?: string
         }
         Update: {
           category?: string | null
@@ -193,6 +195,7 @@ export type Database = {
           name?: string
           price?: number
           shop_id?: string
+          unit?: string
         }
         Relationships: [
           {
