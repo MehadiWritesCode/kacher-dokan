@@ -26,6 +26,12 @@ export default async function Navbar() {
     .eq("id", user.id)
     .single();
 
+  let shopId: string | null = null;
+  if (profile?.role === "shopkeeper") {
+    const { data: shops } = await supabase.rpc("get_my_shop");
+    shopId = shops?.[0]?.id ?? null;
+  }
+
   const avatarUrl = pickAvatar(
     user.user_metadata,
     ...(user.identities ?? []).map((i) => i.identity_data),
@@ -40,6 +46,7 @@ export default async function Navbar() {
         email: user.email ?? "",
         role: profile?.role ?? "customer",
         avatarUrl,
+        shopId,
       }}
     />
   );

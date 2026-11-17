@@ -12,6 +12,7 @@ import LanguageSwitcher from "@/components/ui/LanguageSwitcher";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import MobileMenu, { type MobileLink } from "@/components/ui/MobileMenu";
 import CartLink from "@/components/cart/CartLink";
+import PendingBadge from "@/components/order/PendingBadge";
 
 type Role = "customer" | "shopkeeper" | "admin";
 export type NavUser = {
@@ -19,6 +20,7 @@ export type NavUser = {
   email: string;
   role: Role;
   avatarUrl?: string | null;
+  shopId?: string | null;
 };
 type NavLink = { href: string; label: string; exact?: boolean };
 
@@ -77,6 +79,10 @@ export default function NavbarClient({ user }: { user: NavUser | null }) {
     href: l.href,
     label: l.label,
     active: isActive(l),
+    badge:
+      l.href === "/dashboard/orders" && user?.shopId ? (
+        <PendingBadge shopId={user.shopId} />
+      ) : undefined,
   }));
 
   async function logout() {
@@ -87,7 +93,7 @@ export default function NavbarClient({ user }: { user: NavUser | null }) {
   }
 
   const navLinkClass = (active: boolean) =>
-    `rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition ${
+    `inline-flex items-center rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition ${
       active
         ? "bg-primary/10 text-primary"
         : "text-muted hover:bg-foreground/5 hover:text-foreground"
@@ -110,6 +116,9 @@ export default function NavbarClient({ user }: { user: NavUser | null }) {
                 className={navLinkClass(isActive(l))}
               >
                 {l.label}
+                {l.href === "/dashboard/orders" && user?.shopId && (
+                  <PendingBadge shopId={user.shopId} />
+                )}
               </Link>
             ))}
           </nav>
@@ -197,6 +206,7 @@ export default function NavbarClient({ user }: { user: NavUser | null }) {
           </div>
 
           {/* MOBILE */}
+
           <MobileMenu
             links={mobileLinks}
             user={

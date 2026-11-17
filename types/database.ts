@@ -107,6 +107,7 @@ export type Database = {
         Row: {
           created_at: string
           customer_id: string
+          customer_name: string | null
           delivery_address: string
           delivery_location: unknown
           id: string
@@ -120,6 +121,7 @@ export type Database = {
         Insert: {
           created_at?: string
           customer_id: string
+          customer_name?: string | null
           delivery_address: string
           delivery_location: unknown
           id?: string
@@ -133,6 +135,7 @@ export type Database = {
         Update: {
           created_at?: string
           customer_id?: string
+          customer_name?: string | null
           delivery_address?: string
           delivery_location?: unknown
           id?: string
@@ -722,6 +725,13 @@ export type Database = {
           p_radius: number
         }
         Returns: string
+      }
+      set_order_status: {
+        Args: {
+          p_id: string
+          p_status: Database["public"]["Enums"]["order_status"]
+        }
+        Returns: undefined
       }
       set_shop_approval: {
         Args: { p_approved: boolean; p_shop_id: string }

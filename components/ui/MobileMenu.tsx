@@ -5,7 +5,12 @@ import { useEffect, useState, type ReactNode } from "react";
 import { ArrowRight, LogIn, LogOut, Menu, X } from "lucide-react";
 import Avatar from "@/components/ui/Avatar";
 
-export type MobileLink = { href: string; label: string; active?: boolean };
+export type MobileLink = {
+  href: string;
+  label: string;
+  active?: boolean;
+  badge?: ReactNode;
+};
 export type MobileUser = {
   name: string;
   email: string;
@@ -92,13 +97,14 @@ export default function MobileMenu({
                       href={l.href}
                       onClick={close}
                       aria-current={l.active ? "page" : undefined}
-                      className={`rounded-xl px-4 py-3 text-sm font-semibold transition ${
+                      className={`flex items-center justify-between rounded-xl px-4 py-3 text-sm font-semibold transition ${
                         l.active
                           ? "bg-primary/10 text-primary"
                           : "text-foreground hover:bg-foreground/5"
                       }`}
                     >
                       {l.label}
+                      {l.badge}
                     </Link>
                   ))}
                 </nav>
