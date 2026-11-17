@@ -625,6 +625,21 @@ export type Database = {
           name: string
         }[]
       }
+      get_shop: {
+        Args: { p_id: string }
+        Returns: {
+          address: string
+          delivery_radius_m: number
+          description: string
+          id: string
+          image_url: string
+          is_approved: boolean
+          is_open: boolean
+          lat: number
+          lng: number
+          name: string
+        }[]
+      }
       gettransactionid: { Args: never; Returns: unknown }
       hook_block_disposable_email: { Args: { event: Json }; Returns: Json }
       is_admin: { Args: never; Returns: boolean }

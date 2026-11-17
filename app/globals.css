@@ -181,3 +181,46 @@ body {
   font-variant-numeric: lining-nums;
   line-height: 1.7;
 }
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: var(--card);
+  color: var(--foreground);
+}
+.leaflet-popup-content-wrapper {
+  border-radius: 0.875rem;
+}
+.leaflet-popup-content {
+  margin: 0.75rem 1rem;
+  font-family: inherit;
+  line-height: 1.4;
+}
+.leaflet-container a.leaflet-popup-close-button {
+  color: var(--muted);
+}
+.leaflet-container a.popup-link {
+  color: var(--primary);
+  text-decoration: none;
+}
+.leaflet-container a.popup-link:hover {
+  text-decoration: underline;
+}
+
+.scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--muted) 45%, transparent) transparent;
+}
+.scroll-thin::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.scroll-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scroll-thin::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--muted) 40%, transparent);
+  border-radius: 9999px;
+}
+.scroll-thin::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--muted) 70%, transparent);
+}

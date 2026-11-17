@@ -1,13 +1,30 @@
 const BN_DIGITS = "০১২৩৪৫৬৭৮৯";
 
+const numberLocale = (locale: string) => (locale === "bn" ? "bn-BD" : "en-US");
+
 export function formatKm(meters: number, locale: string): string {
-  return (meters / 1000).toLocaleString(locale === "bn" ? "bn-BD" : "en-US", {
+  return (meters / 1000).toLocaleString(numberLocale(locale), {
     maximumFractionDigits: 1,
   });
 }
 
+export function formatDistance(
+  meters: number,
+  locale: string,
+  units: { m: string; km: string },
+): string {
+  const nf = numberLocale(locale);
+  if (meters < 995) {
+    const rounded = Math.max(10, Math.round(meters / 10) * 10);
+    return `${rounded.toLocaleString(nf)} ${units.m}`;
+  }
+  return `${(meters / 1000).toLocaleString(nf, {
+    maximumFractionDigits: 1,
+  })} ${units.km}`;
+}
+
 export function formatPrice(amount: number, locale: string): string {
-  const n = amount.toLocaleString(locale === "bn" ? "bn-BD" : "en-US", {
+  const n = amount.toLocaleString(numberLocale(locale), {
     maximumFractionDigits: 2,
   });
   return `৳${n}`;
