@@ -479,6 +479,7 @@ export type Database = {
             Returns: string
           }
       become_shopkeeper: { Args: never; Returns: undefined }
+      cancel_my_order: { Args: { p_id: string }; Returns: undefined }
       disablelongtransactions: { Args: never; Returns: string }
       dropgeometrycolumn:
         | {

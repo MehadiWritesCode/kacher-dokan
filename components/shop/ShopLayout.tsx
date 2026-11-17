@@ -12,9 +12,10 @@ import type { Tables } from "@/types/database";
 type Props = {
   info: React.ReactNode;
   products: Tables<"products">[];
+  shop: { id: string; name: string; isOpen: boolean };
 };
 
-export default function ShopLayout({ info, products }: Props) {
+export default function ShopLayout({ info, products, shop }: Props) {
   const { t, locale } = useLocale();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
@@ -86,7 +87,11 @@ export default function ShopLayout({ info, products }: Props) {
           </div>
         )}
 
-        <ProductGrid products={filtered} hasAny={products.length > 0} />
+        <ProductGrid
+          products={filtered}
+          hasAny={products.length > 0}
+          shop={shop}
+        />
       </section>
     </div>
   );

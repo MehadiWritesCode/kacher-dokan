@@ -39,3 +39,21 @@ export function parseAmount(input: string): number | null {
   if (!/^\d+(\.\d{1,2})?$/.test(ascii)) return null;
   return Number(ascii);
 }
+
+export function normalizePhone(input: string): string | null {
+  let v = input
+    .trim()
+    .replace(/[০-৯]/g, (d) => String(BN_DIGITS.indexOf(d)))
+    .replace(/[\s-]/g, "");
+  if (v.startsWith("+88")) v = v.slice(3);
+  else if (v.startsWith("88") && v.length === 13) v = v.slice(2);
+  return /^01[3-9]\d{8}$/.test(v) ? v : null;
+}
+
+export function formatDateTime(iso: string, locale: string): string {
+  return new Date(iso).toLocaleString(numberLocale(locale), {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "Asia/Dhaka",
+  });
+}

@@ -9,6 +9,7 @@ import { dictionaries } from "@/lib/i18n/dictionaries";
 import { formatKm } from "@/lib/utils/format";
 import ShopInfo from "@/components/shop/ShopInfo";
 import ShopLayout from "@/components/shop/ShopLayout";
+import CartBar from "@/components/cart/CartBar";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -48,7 +49,7 @@ export default async function ShopPage({ params }: Props) {
   const radiusText = `${formatKm(shop.delivery_radius_m, locale)} ${t.shopForm.km}`;
 
   return (
-    <div className="mx-auto w-full max-w-7xl space-y-4 px-4 py-5 sm:px-6">
+    <div className="mx-auto w-full max-w-7xl space-y-4 px-4 pb-24 pt-5 sm:px-6">
       <Link
         href="/explore"
         className="inline-flex items-center gap-1.5 text-sm font-medium text-muted transition hover:text-primary"
@@ -73,6 +74,7 @@ export default async function ShopPage({ params }: Props) {
 
       <ShopLayout
         products={products ?? []}
+        shop={{ id: shop.id, name: shop.name, isOpen: shop.is_open }}
         info={
           <ShopInfo
             shop={{
@@ -95,6 +97,7 @@ export default async function ShopPage({ params }: Props) {
           />
         }
       />
+      <CartBar shopId={shop.id} />
     </div>
   );
 }

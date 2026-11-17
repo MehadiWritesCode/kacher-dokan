@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { Package, SearchX } from "lucide-react";
 import { useLocale } from "@/components/providers/LocaleProvider";
+import AddToCart from "@/components/cart/AddToCart";
 import { formatPrice } from "@/lib/utils/format";
 import type { UnitKey } from "@/lib/constants/products";
 import type { Tables } from "@/types/database";
@@ -10,9 +11,10 @@ import type { Tables } from "@/types/database";
 type Props = {
   products: Tables<"products">[];
   hasAny: boolean;
+  shop: { id: string; name: string; isOpen: boolean };
 };
 
-export default function ProductGrid({ products, hasAny }: Props) {
+export default function ProductGrid({ products, hasAny, shop }: Props) {
   const { t, locale } = useLocale();
   const p = t.products;
 
@@ -41,7 +43,7 @@ export default function ProductGrid({ products, hasAny }: Props) {
         return (
           <li
             key={item.id}
-            className="overflow-hidden rounded-2xl border border-border bg-card transition hover:border-primary/40 hover:shadow-md"
+            className="flex flex-col overflow-hidden rounded-2xl border border-border bg-card transition hover:border-primary/40 hover:shadow-md"
           >
             <div
               className={`relative flex aspect-square items-center justify-center bg-primary/10 text-primary ${
@@ -65,7 +67,8 @@ export default function ProductGrid({ products, hasAny }: Props) {
                 </span>
               )}
             </div>
-            <div className="space-y-0.5 p-3">
+
+            <div className="space-y-0.5 p-3 pb-2">
               <h3 className="line-clamp-2 text-sm font-semibold leading-snug">
                 {item.name}
               </h3>
@@ -73,6 +76,10 @@ export default function ProductGrid({ products, hasAny }: Props) {
                 {formatPrice(item.price, locale)}{" "}
                 <span className="text-xs font-medium text-muted">/ {unit}</span>
               </p>
+            </div>
+
+            <div className="mt-auto px-3 pb-3">
+              <AddToCart shop={shop} product={item} />
             </div>
           </li>
         );

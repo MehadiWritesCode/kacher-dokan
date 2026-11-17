@@ -11,6 +11,7 @@ import Logo from "@/components/ui/Logo";
 import LanguageSwitcher from "@/components/ui/LanguageSwitcher";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import MobileMenu, { type MobileLink } from "@/components/ui/MobileMenu";
+import CartLink from "@/components/cart/CartLink";
 
 type Role = "customer" | "shopkeeper" | "admin";
 export type NavUser = {
@@ -28,6 +29,7 @@ export default function NavbarClient({ user }: { user: NavUser | null }) {
 
   const [userOpen, setUserOpen] = useState(false);
   const userRef = useRef<HTMLDivElement>(null);
+  const showCart = !user || user.role === "customer";
 
   useEffect(() => {
     if (!userOpen) return;
@@ -114,6 +116,7 @@ export default function NavbarClient({ user }: { user: NavUser | null }) {
         </div>
 
         <div className="flex items-center gap-2">
+          {showCart && <CartLink />}
           {/* MOBILE */}
           <div className="hidden items-center gap-3 md:flex">
             <LanguageSwitcher />
