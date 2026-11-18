@@ -65,10 +65,16 @@ export default async function DashboardPage() {
               className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
                 shop.is_approved
                   ? "bg-primary/10 text-primary"
-                  : "bg-amber-500/10 text-amber-700 dark:text-amber-400"
+                  : shop.review_note
+                    ? "bg-danger/10 text-danger"
+                    : "bg-amber-500/10 text-amber-700 dark:text-amber-400"
               }`}
             >
-              {shop.is_approved ? t.dash.statusApproved : t.dash.statusPending}
+              {shop.is_approved
+                ? t.dash.statusApproved
+                : shop.review_note
+                  ? t.dash.statusRejected
+                  : t.dash.statusPending}
             </span>
           </div>
           <p className="text-sm text-muted">

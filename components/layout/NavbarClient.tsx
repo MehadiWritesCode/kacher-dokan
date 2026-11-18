@@ -13,6 +13,7 @@ import ThemeToggle from "@/components/ui/ThemeToggle";
 import MobileMenu, { type MobileLink } from "@/components/ui/MobileMenu";
 import CartLink from "@/components/cart/CartLink";
 import PendingBadge from "@/components/order/PendingBadge";
+import CountBadge from "@/components/ui/CountBadge";
 
 type Role = "customer" | "shopkeeper" | "admin";
 export type NavUser = {
@@ -21,6 +22,7 @@ export type NavUser = {
   role: Role;
   avatarUrl?: string | null;
   shopId?: string | null;
+  pendingShops?: number;
 };
 type NavLink = { href: string; label: string; exact?: boolean };
 
@@ -82,6 +84,11 @@ export default function NavbarClient({ user }: { user: NavUser | null }) {
     badge:
       l.href === "/dashboard/orders" && user?.shopId ? (
         <PendingBadge shopId={user.shopId} />
+      ) : l.href === "/admin/shops" && (user?.pendingShops ?? 0) > 0 ? (
+        <CountBadge
+          count={user?.pendingShops ?? 0}
+          label={t.adminShops.pendingBadge}
+        />
       ) : undefined,
   }));
 
@@ -118,6 +125,12 @@ export default function NavbarClient({ user }: { user: NavUser | null }) {
                 {l.label}
                 {l.href === "/dashboard/orders" && user?.shopId && (
                   <PendingBadge shopId={user.shopId} />
+                )}
+                {l.href === "/admin/shops" && (user?.pendingShops ?? 0) > 0 && (
+                  <CountBadge
+                    count={user?.pendingShops ?? 0}
+                    label={t.adminShops.pendingBadge}
+                  />
                 )}
               </Link>
             ))}

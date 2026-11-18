@@ -32,6 +32,16 @@ export default async function Navbar() {
     shopId = shops?.[0]?.id ?? null;
   }
 
+  let pendingShops = 0;
+  if (profile?.role === "admin") {
+    const { count } = await supabase
+      .from("shops")
+      .select("id", { count: "exact", head: true })
+      .eq("is_approved", false)
+      .is("review_note", null);
+    pendingShops = count ?? 0;
+  }
+
   const avatarUrl = pickAvatar(
     user.user_metadata,
     ...(user.identities ?? []).map((i) => i.identity_data),
@@ -47,6 +57,7 @@ export default async function Navbar() {
         role: profile?.role ?? "customer",
         avatarUrl,
         shopId,
+        pendingShops,
       }}
     />
   );

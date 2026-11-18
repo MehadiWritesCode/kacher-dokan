@@ -247,6 +247,8 @@ export type Database = {
           location: unknown
           name: string
           owner_id: string
+          review_note: string | null
+          reviewed_at: string | null
         }
         Insert: {
           address?: string | null
@@ -260,6 +262,8 @@ export type Database = {
           location: unknown
           name: string
           owner_id: string
+          review_note?: string | null
+          reviewed_at?: string | null
         }
         Update: {
           address?: string | null
@@ -273,6 +277,8 @@ export type Database = {
           location?: unknown
           name?: string
           owner_id?: string
+          review_note?: string | null
+          reviewed_at?: string | null
         }
         Relationships: [
           {
@@ -481,6 +487,29 @@ export type Database = {
             }
             Returns: string
           }
+      admin_list_shops: {
+        Args: never
+        Returns: {
+          address: string
+          created_at: string
+          delivery_radius_m: number
+          description: string
+          id: string
+          image_url: string
+          is_approved: boolean
+          is_open: boolean
+          lat: number
+          lng: number
+          name: string
+          order_count: number
+          owner_email: string
+          owner_name: string
+          owner_phone: string
+          product_count: number
+          review_note: string
+          reviewed_at: string
+        }[]
+      }
       become_shopkeeper: { Args: never; Returns: undefined }
       cancel_my_order: { Args: { p_id: string }; Returns: undefined }
       disablelongtransactions: { Args: never; Returns: string }
@@ -627,6 +656,7 @@ export type Database = {
           lat: number
           lng: number
           name: string
+          review_note: string
         }[]
       }
       get_shop: {
@@ -735,6 +765,10 @@ export type Database = {
       }
       set_shop_approval: {
         Args: { p_approved: boolean; p_shop_id: string }
+        Returns: undefined
+      }
+      set_shop_review: {
+        Args: { p_approved: boolean; p_id: string; p_note?: string }
         Returns: undefined
       }
       st_3dclosestpoint: {

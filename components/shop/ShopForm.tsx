@@ -39,6 +39,7 @@ export type ShopData = {
   radiusM: number;
   isOpen: boolean;
   isApproved: boolean;
+  reviewNote: string | null;
 };
 
 const DEFAULT_RADIUS = 2000;
@@ -232,27 +233,44 @@ export default function ShopForm({ initial }: { initial: ShopData | null }) {
         </p>
       </div>
 
-      {initial && (
-        <div
-          className={`-mx-4 flex items-start gap-3 rounded-none border-x-0 border-y px-4 py-3 text-sm sm:mx-0 sm:rounded-xl sm:border-x ${
-            initial.isApproved
-              ? "border-primary/30 bg-primary/10 text-primary"
-              : "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400"
-          }`}
-        >
-          {initial.isApproved ? (
-            <CircleCheck className="mt-0.5 size-5 shrink-0" aria-hidden />
-          ) : (
-            <TriangleAlert className="mt-0.5 size-5 shrink-0" aria-hidden />
-          )}
-          <div>
-            <p className="font-semibold">
-              {initial.isApproved ? s.status.approved : s.status.pending}
-            </p>
-            {!initial.isApproved && <p className="mt-0.5">{s.pendingHint}</p>}
-          </div>
-        </div>
-      )}
+      {initial &&
+        (() => {
+          const rejected = !initial.isApproved && Boolean(initial.reviewNote);
+          const tone = initial.isApproved
+            ? "border-primary/30 bg-primary/10 text-primary"
+            : rejected
+              ? "border-danger/30 bg-danger/10 text-danger"
+              : "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400";
+          return (
+            <div
+              className={`-mx-4 flex items-start gap-3 rounded-none border-x-0 border-y px-4 py-3 text-sm sm:mx-0 sm:rounded-xl sm:border-x ${tone}`}
+            >
+              {initial.isApproved ? (
+                <CircleCheck className="mt-0.5 size-5 shrink-0" aria-hidden />
+              ) : (
+                <TriangleAlert className="mt-0.5 size-5 shrink-0" aria-hidden />
+              )}
+              <div>
+                <p className="font-semibold">
+                  {initial.isApproved
+                    ? s.status.approved
+                    : rejected
+                      ? s.rejectedTitle
+                      : s.status.pending}
+                </p>
+                {rejected ? (
+                  <p className="mt-0.5">
+                    {s.rejectedHint.replace("{note}", initial.reviewNote ?? "")}
+                  </p>
+                ) : (
+                  !initial.isApproved && (
+                    <p className="mt-0.5">{s.pendingHint}</p>
+                  )
+                )}
+              </div>
+            </div>
+          );
+        })()}
 
       <div className="grid gap-3 sm:gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start">
         {/* Left column */}

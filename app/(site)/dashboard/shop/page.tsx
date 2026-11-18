@@ -18,6 +18,7 @@ export default async function ShopSettingsPage() {
         radiusM: row.delivery_radius_m,
         isOpen: row.is_open,
         isApproved: row.is_approved,
+        reviewNote: row.review_note ?? null,
       }
     : null;
 

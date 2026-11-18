@@ -27,3 +27,24 @@ export type ShopOrder = {
     price_at_order: number;
   }[];
 };
+
+export type AdminShop = {
+  id: string;
+  name: string;
+  description: string | null;
+  image_url: string | null;
+  address: string | null;
+  lat: number;
+  lng: number;
+  delivery_radius_m: number;
+  is_open: boolean;
+  is_approved: boolean;
+  review_note: string | null;
+  reviewed_at: string | null;
+  created_at: string;
+  owner_name: string | null;
+  owner_phone: string | null;
+  owner_email: string | null;
+  product_count: number;
+  order_count: number;
+};
