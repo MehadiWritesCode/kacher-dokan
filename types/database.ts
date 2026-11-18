@@ -19,6 +19,7 @@ export type Database = {
           created_at: string
           details: string
           id: string
+          is_default: boolean
           label: string | null
           location: unknown
           user_id: string
@@ -27,6 +28,7 @@ export type Database = {
           created_at?: string
           details: string
           id?: string
+          is_default?: boolean
           label?: string | null
           location: unknown
           user_id: string
@@ -35,6 +37,7 @@ export type Database = {
           created_at?: string
           details?: string
           id?: string
+          is_default?: boolean
           label?: string | null
           location?: unknown
           user_id?: string
@@ -58,6 +61,24 @@ export type Database = {
         }
         Update: {
           domain?: string
+        }
+        Relationships: []
+      }
+      chat_usage: {
+        Row: {
+          created_at: string
+          id: number
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: never
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          user_id?: string
         }
         Relationships: []
       }
@@ -512,6 +533,8 @@ export type Database = {
       }
       become_shopkeeper: { Args: never; Returns: undefined }
       cancel_my_order: { Args: { p_id: string }; Returns: undefined }
+      consume_chat_quota: { Args: never; Returns: boolean }
+      delete_my_address: { Args: { p_id: string }; Returns: undefined }
       disablelongtransactions: { Args: never; Returns: string }
       dropgeometrycolumn:
         | {
@@ -677,6 +700,17 @@ export type Database = {
       gettransactionid: { Args: never; Returns: unknown }
       hook_block_disposable_email: { Args: { event: Json }; Returns: Json }
       is_admin: { Args: never; Returns: boolean }
+      list_my_addresses: {
+        Args: never
+        Returns: {
+          details: string
+          id: string
+          is_default: boolean
+          label: string
+          lat: number
+          lng: number
+        }[]
+      }
       longtransactionsenabled: { Args: never; Returns: boolean }
       nearby_shops: {
         Args: { user_lat: number; user_lng: number }
@@ -743,6 +777,16 @@ export type Database = {
       }
       postgis_version: { Args: never; Returns: string }
       postgis_wagyu_version: { Args: never; Returns: string }
+      save_my_address: {
+        Args: {
+          p_default?: boolean
+          p_details: string
+          p_label: string
+          p_lat: number
+          p_lng: number
+        }
+        Returns: string
+      }
       save_my_shop: {
         Args: {
           p_address?: string
@@ -756,6 +800,22 @@ export type Database = {
         }
         Returns: string
       }
+      search_products: {
+        Args: { p_lat?: number; p_lng?: number; p_query: string }
+        Returns: {
+          delivers: boolean
+          distance_m: number
+          in_stock: boolean
+          price: number
+          product_id: string
+          product_name: string
+          shop_id: string
+          shop_name: string
+          shop_open: boolean
+          unit: string
+        }[]
+      }
+      set_default_address: { Args: { p_id: string }; Returns: undefined }
       set_order_status: {
         Args: {
           p_id: string

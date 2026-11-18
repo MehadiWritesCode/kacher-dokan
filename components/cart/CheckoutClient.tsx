@@ -3,17 +3,21 @@
 import { useId, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { MapPin, ShoppingCart, TriangleAlert } from "lucide-react";
+import { ShoppingCart, TriangleAlert } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useLocale } from "@/components/providers/LocaleProvider";
 import { Field, inputClass } from "@/components/ui/Field";
 import { FormError, SubmitButton } from "@/components/auth/parts";
+import AddressSection, {
+  type LabelKey,
+} from "@/components/cart/AddressSection";
 import { useCart } from "@/hooks/useCart";
 import { useCartCheck } from "@/hooks/useCartCheck";
 import { useSavedLocation } from "@/hooks/useSavedLocation";
 import { clearCart } from "@/lib/cart/store";
 import { distanceM } from "@/lib/utils/geo";
 import { formatPrice, normalizePhone } from "@/lib/utils/format";
+import type { SavedAddress } from "@/types";
 
 function Block({
   tone = "warn",
@@ -36,25 +40,39 @@ function Block({
   );
 }
 
+type Props = {
+  defaultPhone: string;
+  initialAddresses: SavedAddress[];
+};
+
 export default function CheckoutClient({
   defaultPhone,
-}: {
-  defaultPhone: string;
-}) {
+  initialAddresses,
+}: Props) {
   const { t, locale } = useLocale();
   const c = t.cart;
   const k = t.checkout;
   const router = useRouter();
   const noteId = useId();
-  const addressId = useId();
 
   const { cart, ready } = useCart();
   const check = useCartCheck(cart.shopId, cart.items);
   const saved = useSavedLocation();
 
+  const [addresses, setAddresses] = useState<SavedAddress[]>(initialAddresses);
+  const [choice, setChoice] = useState<string>(
+    () =>
+      (initialAddresses.find((a) => a.is_default) ?? initialAddresses[0])?.id ??
+      "new",
+  );
+  const [newDetails, setNewDetails] = useState("");
+  const [detailsTouched, setDetailsTouched] = useState(false);
+  const [saveIt, setSaveIt] = useState(true);
+  const [label, setLabel] = useState<LabelKey>("home");
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [addrError, setAddrError] = useState("");
+
   const [phone, setPhone] = useState(defaultPhone);
-  const [address, setAddress] = useState("");
-  const [addressTouched, setAddressTouched] = useState(false);
   const [note, setNote] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -85,15 +103,26 @@ export default function CheckoutClient({
   }
 
   const shop = check.shop;
-  const addressValue = addressTouched ? address : (saved?.label ?? "");
+  const selected = addresses.find((a) => a.id === choice) ?? null;
+  const point = selected
+    ? { lat: selected.lat, lng: selected.lng }
+    : saved
+      ? { lat: saved.lat, lng: saved.lng }
+      : null;
+  const details = selected
+    ? selected.details
+    : detailsTouched
+      ? newDetails
+      : (saved?.label ?? "");
+
   const closed = Boolean(shop && !shop.isOpen);
   const outOfRange = Boolean(
-    saved &&
+    point &&
     shop &&
-    distanceM(saved, { lat: shop.lat, lng: shop.lng }) > shop.radiusM,
+    distanceM(point, { lat: shop.lat, lng: shop.lng }) > shop.radiusM,
   );
   const blocked =
-    !saved || check.hasUnavailable || check.shopMissing || closed || outOfRange;
+    !point || check.hasUnavailable || check.shopMissing || closed || outOfRange;
 
   function messageFor(raw: string): string {
     const m = raw.toLowerCase();
@@ -101,22 +130,66 @@ export default function CheckoutClient({
     if (m.includes("invalid address")) return k.errors.address;
     if (m.includes("too many orders")) return k.errors.tooMany;
     if (m.includes("own shop")) return k.errors.own;
-    if (m.includes("not available for this location")) return c.outOfRange;
+    if (m.includes("not available for this location")) {
+      return k.addr.outOfShopRange;
+    }
     if (m.includes("product unavailable")) return k.errors.unavailable;
     return k.errors.failed;
+  }
+
+  async function removeAddress(id: string) {
+    setBusyId(id);
+    setAddrError("");
+    const { error: err } = await createClient().rpc("delete_my_address", {
+      p_id: id,
+    });
+    setBusyId(null);
+    if (err) {
+      setAddrError(k.addr.deleteFailed);
+      return;
+    }
+
+    const removed = addresses.find((a) => a.id === id);
+    let rest = addresses.filter((a) => a.id !== id);
+    // The server promotes the newest remaining address when the default is deleted
+    if (removed?.is_default && rest.length > 0) {
+      rest = rest.map((a, i) => (i === 0 ? { ...a, is_default: true } : a));
+    }
+    setAddresses(rest);
+    if (choice === id) {
+      setChoice(rest.find((a) => a.is_default)?.id ?? rest[0]?.id ?? "new");
+    }
+  }
+
+  async function makeDefault(id: string) {
+    setBusyId(id);
+    setAddrError("");
+    const { error: err } = await createClient().rpc("set_default_address", {
+      p_id: id,
+    });
+    setBusyId(null);
+    if (err) {
+      setAddrError(k.addr.defaultFailed);
+      return;
+    }
+    setAddresses((list) =>
+      [...list]
+        .map((a) => ({ ...a, is_default: a.id === id }))
+        .sort((x, y) => Number(y.is_default) - Number(x.is_default)),
+    );
   }
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError("");
-    if (blocked || !saved) return;
+    if (blocked || !point) return;
 
     const normalized = normalizePhone(phone);
     if (!normalized) {
       setError(k.errors.phone);
       return;
     }
-    const fullAddress = addressValue.trim();
+    const fullAddress = details.trim();
     if (fullAddress.length < 5) {
       setError(k.errors.address);
       return;
@@ -132,8 +205,8 @@ export default function CheckoutClient({
         qty: i.qty,
       })),
       p_address: fullAddress,
-      p_lat: saved.lat,
-      p_lng: saved.lng,
+      p_lat: point.lat,
+      p_lng: point.lng,
       p_phone: normalized,
       p_note: note.trim() || undefined,
     });
@@ -144,8 +217,18 @@ export default function CheckoutClient({
       return;
     }
 
-    if (!defaultPhone) {
-      try {
+    // Best effort: the order is already placed, so failures here are ignored
+    try {
+      if (!selected && saveIt) {
+        await supabase.rpc("save_my_address", {
+          p_label: label,
+          p_details: fullAddress,
+          p_lat: point.lat,
+          p_lng: point.lng,
+          p_default: addresses.length === 0,
+        });
+      }
+      if (!defaultPhone) {
         const { data: auth } = await supabase.auth.getUser();
         if (auth.user) {
           await supabase
@@ -153,9 +236,9 @@ export default function CheckoutClient({
             .update({ phone: normalized })
             .eq("id", auth.user.id);
         }
-      } catch {
-        // Saving the phone to the profile is best effort
       }
+    } catch {
+      // Ignore
     }
 
     clearCart();
@@ -172,38 +255,30 @@ export default function CheckoutClient({
       >
         <div className="space-y-5">
           <section className="space-y-5 rounded-2xl border border-border bg-card p-4 sm:p-6">
-            <h2 className="text-base font-semibold">{k.details}</h2>
-
-            {saved ? (
-              <div className="flex items-start gap-3 rounded-xl bg-primary/5 p-3">
-                <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary">
-                  <MapPin className="size-4" aria-hidden />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="text-xs text-muted">{k.deliveringTo}</p>
-                  <p className="truncate text-sm font-semibold">
-                    {saved.label ?? t.explore.yourLocation}
-                  </p>
-                </div>
-                <Link
-                  href="/explore"
-                  className="shrink-0 text-sm font-semibold text-primary hover:underline"
-                >
-                  {k.changeLocation}
-                </Link>
-              </div>
-            ) : (
-              <Block tone="info">
-                <p className="font-semibold">{k.noLocationTitle}</p>
-                <p>{k.noLocationBody}</p>
-                <Link
-                  href="/explore"
-                  className="font-semibold text-primary hover:underline"
-                >
-                  {c.setLocation}
-                </Link>
-              </Block>
-            )}
+            <AddressSection
+              addresses={addresses}
+              choice={selected ? selected.id : "new"}
+              onChoice={setChoice}
+              onDelete={(id) => void removeAddress(id)}
+              onMakeDefault={(id) => void makeDefault(id)}
+              busyId={busyId}
+              error={addrError}
+              shop={
+                shop
+                  ? { lat: shop.lat, lng: shop.lng, radiusM: shop.radiusM }
+                  : null
+              }
+              details={details}
+              onDetails={(v) => {
+                setDetailsTouched(true);
+                setNewDetails(v);
+              }}
+              here={saved}
+              label={label}
+              onLabel={setLabel}
+              saveIt={saveIt}
+              onSaveIt={setSaveIt}
+            />
 
             <Field
               label={k.phone}
@@ -216,25 +291,6 @@ export default function CheckoutClient({
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
             />
-
-            <div className="space-y-1.5">
-              <label htmlFor={addressId} className="block text-sm font-medium">
-                {k.address}
-              </label>
-              <textarea
-                id={addressId}
-                rows={3}
-                required
-                maxLength={300}
-                placeholder={k.addressPlaceholder}
-                value={addressValue}
-                onChange={(e) => {
-                  setAddressTouched(true);
-                  setAddress(e.target.value);
-                }}
-                className={`${inputClass} resize-y`}
-              />
-            </div>
 
             <div className="space-y-1.5">
               <label htmlFor={noteId} className="block text-sm font-medium">
@@ -296,9 +352,10 @@ export default function CheckoutClient({
           </div>
 
           <div className="space-y-2">
+            {!point && <Block tone="info">{k.noLocationBody}</Block>}
             {check.shopMissing && <Block>{c.shopGone}</Block>}
             {closed && <Block>{c.shopClosed}</Block>}
-            {outOfRange && <Block>{c.outOfRange}</Block>}
+            {outOfRange && <Block>{k.addr.outOfShopRange}</Block>}
             {check.hasUnavailable && !check.shopMissing && (
               <Block>
                 <p>{k.errors.unavailable}</p>

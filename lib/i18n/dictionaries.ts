@@ -189,6 +189,23 @@ const en = {
     summary: "Order summary",
     place: "Place order",
     backToCart: "Back to cart",
+    addr: {
+      title: "Delivery address",
+      newAddress: "Use a new address",
+      default: "Default",
+      makeDefault: "Make default",
+      remove: "Delete address",
+      outOfShopRange: "Outside this shop's delivery range",
+      saveThis: "Save this address for next time",
+      labelAs: "Save as",
+      limit:
+        "You have 5 saved addresses already. Delete one to save a new address.",
+      locationFor: "Pinned location",
+      useMyLocation: "Use my location",
+      deleteFailed: "Couldn't delete the address. Please try again.",
+      defaultFailed: "Couldn't change the default address. Please try again.",
+      labels: { home: "Home", office: "Office", other: "Other" },
+    },
     errors: {
       phone: "Enter a valid Bangladeshi mobile number, like 01712345678.",
       address: "Enter your full address (at least 5 characters).",
@@ -323,6 +340,37 @@ const en = {
     errors: {
       update: "Couldn't update the shop. Please try again.",
       note: "Please write a reason (at least 3 characters).",
+    },
+  },
+  chat: {
+    title: "Shopping assistant",
+    subtitle: "Ask about products and nearby shops",
+    open: "Open assistant",
+    close: "Close assistant",
+    newChat: "New chat",
+    welcome:
+      "Hi! I can help you find products and shops near you. What are you looking for?",
+    placeholder: "Ask about a product or shop...",
+    send: "Send",
+    thinking: "Looking it up...",
+    suggestions: [
+      "Which shops are near me?",
+      "Where can I find rice?",
+      "Is milk in stock nearby?",
+      "Which shops are open now?",
+    ],
+    locationBanner:
+      "Turn on your location so I can find shops that deliver to you.",
+    shareLocation: "Use my location",
+    loginTitle: "Log in to chat",
+    loginBody: "Sign in to ask the assistant about products and shops.",
+    loginCta: "Log in",
+    disclaimer: "AI can make mistakes. Check price and stock on the shop page.",
+    errors: {
+      generic: "Something went wrong. Please try again.",
+      limit: "You're sending messages too fast. Please wait a few minutes.",
+      unavailable: "The assistant isn't available right now.",
+      login: "Please log in again to continue.",
     },
   },
   shopForm: {
@@ -746,6 +794,23 @@ const bn: Dictionary = {
     summary: "অর্ডারের সারাংশ",
     place: "অর্ডার করুন",
     backToCart: "কার্টে ফিরুন",
+    addr: {
+      title: "ডেলিভারির ঠিকানা",
+      newAddress: "নতুন ঠিকানা দিন",
+      default: "ডিফল্ট",
+      makeDefault: "ডিফল্ট করুন",
+      remove: "ঠিকানা মুছুন",
+      outOfShopRange: "এই দোকানের ডেলিভারি রেঞ্জের বাইরে",
+      saveThis: "পরের বারের জন্য এই ঠিকানা সেভ করুন",
+      labelAs: "যেভাবে সেভ হবে",
+      limit:
+        "৫টি ঠিকানা আগে থেকেই সেভ আছে। নতুন ঠিকানা সেভ করতে একটা মুছে ফেলুন।",
+      locationFor: "বসানো অবস্থান",
+      useMyLocation: "আমার লোকেশন ব্যবহার করুন",
+      deleteFailed: "ঠিকানা মোছা যায়নি। আবার চেষ্টা করুন।",
+      defaultFailed: "ডিফল্ট ঠিকানা বদলানো যায়নি। আবার চেষ্টা করুন।",
+      labels: { home: "বাসা", office: "অফিস", other: "অন্যান্য" },
+    },
     errors: {
       phone: "সঠিক বাংলাদেশি মোবাইল নম্বর দিন, যেমন ০১৭১২৩৪৫৬৭৮।",
       address: "পুরো ঠিকানা দিন (কমপক্ষে ৫ অক্ষর)।",
@@ -883,6 +948,37 @@ const bn: Dictionary = {
     errors: {
       update: "দোকান আপডেট করা যায়নি। আবার চেষ্টা করুন।",
       note: "একটা কারণ লিখুন (কমপক্ষে ৩ অক্ষর)।",
+    },
+  },
+  chat: {
+    title: "শপিং অ্যাসিস্ট্যান্ট",
+    subtitle: "পণ্য আর কাছের দোকান নিয়ে জিজ্ঞেস করুন",
+    open: "অ্যাসিস্ট্যান্ট খুলুন",
+    close: "অ্যাসিস্ট্যান্ট বন্ধ করুন",
+    newChat: "নতুন চ্যাট",
+    welcome:
+      "হ্যালো! আমি পণ্য আর আপনার কাছের দোকান খুঁজে দিতে পারি। কী খুঁজছেন?",
+    placeholder: "পণ্য বা দোকান নিয়ে জিজ্ঞেস করুন...",
+    send: "পাঠান",
+    thinking: "খুঁজে দেখছি...",
+    suggestions: [
+      "আমার কাছের দোকান কোনগুলো?",
+      "চাল কোন দোকানে আছে?",
+      "কাছে দুধ আছে কি?",
+      "এখন কোন দোকান খোলা?",
+    ],
+    locationBanner:
+      "লোকেশন চালু করুন, তাহলে আপনার ঠিকানায় ডেলিভারি দেয় এমন দোকান খুঁজে দিতে পারব।",
+    shareLocation: "আমার লোকেশন ব্যবহার করুন",
+    loginTitle: "চ্যাট করতে লগইন করুন",
+    loginBody: "পণ্য ও দোকান নিয়ে জিজ্ঞেস করতে লগইন করুন।",
+    loginCta: "লগইন",
+    disclaimer: "AI ভুল করতে পারে। দাম আর স্টক দোকানের পেজে মিলিয়ে নিন।",
+    errors: {
+      generic: "কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।",
+      limit: "অনেক দ্রুত মেসেজ পাঠাচ্ছেন। কয়েক মিনিট অপেক্ষা করুন।",
+      unavailable: "অ্যাসিস্ট্যান্ট এখন চালু নেই।",
+      login: "চালিয়ে যেতে আবার লগইন করুন।",
     },
   },
   shopForm: {

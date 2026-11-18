@@ -48,3 +48,12 @@ export type AdminShop = {
   product_count: number;
   order_count: number;
 };
+
+export type SavedAddress = {
+  id: string;
+  label: string | null;
+  details: string;
+  lat: number;
+  lng: number;
+  is_default: boolean;
+};

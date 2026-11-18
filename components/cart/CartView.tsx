@@ -13,10 +13,8 @@ import { useLocale } from "@/components/providers/LocaleProvider";
 import QtyStepper from "@/components/cart/QtyStepper";
 import { useCart } from "@/hooks/useCart";
 import { useCartCheck } from "@/hooks/useCartCheck";
-import { useSavedLocation } from "@/hooks/useSavedLocation";
 import { MAX_QTY, clearCart, removeItem, setQty } from "@/lib/cart/store";
 import type { UnitKey } from "@/lib/constants/products";
-import { distanceM } from "@/lib/utils/geo";
 import { formatPrice } from "@/lib/utils/format";
 
 function Notice({
@@ -49,7 +47,6 @@ export default function CartView() {
   const c = t.cart;
   const { cart, count, ready } = useCart();
   const check = useCartCheck(cart.shopId, cart.items);
-  const saved = useSavedLocation();
   const nf = locale === "bn" ? "bn-BD" : "en-US";
 
   if (!ready) {
@@ -82,13 +79,7 @@ export default function CartView() {
 
   const shop = check.shop;
   const closed = Boolean(shop && !shop.isOpen);
-  const outOfRange = Boolean(
-    saved &&
-    shop &&
-    distanceM(saved, { lat: shop.lat, lng: shop.lng }) > shop.radiusM,
-  );
-  const blocked =
-    check.hasUnavailable || check.shopMissing || closed || outOfRange;
+  const blocked = check.hasUnavailable || check.shopMissing || closed;
   const itemsLabel =
     count === 1 ? c.itemOne : c.items.replace("{n}", count.toLocaleString(nf));
 
@@ -231,7 +222,7 @@ export default function CartView() {
             {check.failed && <Notice tone="warn">{c.checkFailed}</Notice>}
             {check.shopMissing && <Notice tone="warn">{c.shopGone}</Notice>}
             {closed && <Notice tone="warn">{c.shopClosed}</Notice>}
-            {outOfRange && <Notice tone="warn">{c.outOfRange}</Notice>}
+
             {check.hasUnavailable && !check.shopMissing && (
               <Notice tone="warn">
                 <button
@@ -241,17 +232,6 @@ export default function CartView() {
                 >
                   {c.removeUnavailable}
                 </button>
-              </Notice>
-            )}
-            {!saved && (
-              <Notice tone="info">
-                <p>{c.noLocation}</p>
-                <Link
-                  href="/explore"
-                  className="font-semibold text-primary hover:underline"
-                >
-                  {c.setLocation}
-                </Link>
               </Notice>
             )}
           </div>
