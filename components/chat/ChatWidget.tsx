@@ -137,19 +137,87 @@ export default function ChatWidget({ loggedIn }: { loggedIn: boolean }) {
 
   return (
     <>
-      {!open && (
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          aria-label={c.open}
-          title={c.open}
-          className={`fixed right-4 z-50 flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-xl transition hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/40 ${
-            onShopPage ? "bottom-24 sm:bottom-5" : "bottom-5"
-          }`}
-        >
-          <MessageCircle className="size-6" aria-hidden />
-        </button>
-      )}
+{!open && (
+  <div
+    className={`fixed right-4 z-50 ${
+      onShopPage ? "bottom-24 sm:bottom-5" : "bottom-5"
+    }`}
+  >
+    {/* Keyframes for the orb launcher */}
+    <style>{`
+      @keyframes orb-spin {
+        to { transform: rotate(360deg); }
+      }
+      @keyframes orb-breathe {
+        0%, 100% { opacity: .35; transform: scale(1); }
+        50% { opacity: .75; transform: scale(1.25); }
+      }
+      @keyframes orb-twinkle {
+        0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        50% { transform: scale(.82) rotate(15deg); opacity: .8; }
+      }
+      .orb-spin { animation: orb-spin 5s linear infinite; }
+      .orb-breathe { animation: orb-breathe 3.2s ease-in-out infinite; }
+      .orb-twinkle { animation: orb-twinkle 2.4s ease-in-out infinite; }
+      @media (prefers-reduced-motion: reduce) {
+        .orb-spin, .orb-breathe, .orb-twinkle { animation: none; }
+      }
+    `}</style>
+
+    <div className="group relative">
+      {/* Breathing ambient glow */}
+      <span
+        aria-hidden
+        className="orb-breathe pointer-events-none absolute inset-0 rounded-full bg-primary blur-2xl"
+      />
+
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-label={c.open}
+        title={c.open}
+        className="relative flex items-center gap-3 rounded-full bg-zinc-900/90 p-1.5 text-white shadow-2xl ring-1 ring-white/15 backdrop-blur-md transition duration-200 hover:-translate-y-0.5 hover:ring-white/30 active:translate-y-0 active:scale-95 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/50 sm:pr-5"
+      >
+        {/* Orb */}
+        <span className="relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-full">
+          <span
+            aria-hidden
+            className="orb-spin absolute -inset-3 bg-[conic-gradient(from_0deg,#22c55e,#fbbf24,#14b8a6,#16a34a,#22c55e)] blur-md"
+          />
+          <span
+            aria-hidden
+            className="absolute inset-0 rounded-full bg-[radial-gradient(circle_at_30%_25%,rgba(255,255,255,0.55),transparent_55%)]"
+          />
+          <span
+            aria-hidden
+            className="absolute inset-0 rounded-full ring-1 ring-inset ring-white/30"
+          />
+          <Sparkles
+            className="orb-twinkle relative size-5 text-white drop-shadow"
+            aria-hidden
+          />
+        </span>
+
+        {/* Online dot */}
+        <span className="absolute left-9 top-1 flex size-3">
+          <span
+            aria-hidden
+            className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-300 opacity-70 motion-reduce:animate-none"
+          />
+          <span className="relative inline-flex size-3 rounded-full bg-emerald-400 ring-2 ring-zinc-900" />
+        </span>
+
+        {/* Text (desktop only) */}
+        <span className="hidden max-w-[11rem] flex-col text-left leading-tight sm:flex">
+          <span className="truncate text-sm font-semibold">{c.title}</span>
+          <span className="truncate text-[11px] text-white/60">
+            {c.subtitle}
+          </span>
+        </span>
+      </button>
+    </div>
+  </div>
+)}
 
       {open && (
         <div

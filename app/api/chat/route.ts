@@ -1,4 +1,3 @@
-import Anthropic from "@anthropic-ai/sdk";
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { systemPrompt } from "@/lib/chat/prompt";
@@ -7,12 +6,33 @@ import { TOOLS, runTool, type Point } from "@/lib/chat/tools";
 export const runtime = "nodejs";
 export const maxDuration = 30;
 
-const MODEL = process.env.ANTHROPIC_MODEL ?? "claude-haiku-5-5";
+const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
+const MODEL = process.env.GROQ_MODEL ?? "llama-3.3-70b-versatile";
 const MAX_TURNS = 10;
 const MAX_CHARS = 500;
 const MAX_STEPS = 4;
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
+
+type ToolCall = {
+  id: string;
+  type: "function";
+  function: { name: string; arguments: string };
+};
+
+type GroqMessage =
+  | { role: "system" | "user"; content: string }
+  | { role: "assistant"; content: string | null; tool_calls?: ToolCall[] }
+  | { role: "tool"; tool_call_id: string; content: string };
+
+type GroqResponse = {
+  choices?: {
+    finish_reason: string;
+    message: { content: string | null; tool_calls?: ToolCall[] };
+  }[];
+};
+
+class RateLimitedError extends Error {}
 
 function parseBody(body: unknown) {
   if (typeof body !== "object" || body === null) return null;
@@ -55,8 +75,38 @@ function parseBody(body: unknown) {
   };
 }
 
+async function callGroq(messages: GroqMessage[]): Promise<GroqResponse> {
+  const res = await fetch(GROQ_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
+    },
+    body: JSON.stringify({
+      model: MODEL,
+      max_tokens: 700,
+      temperature: 0.3,
+      messages,
+      tools: TOOLS,
+      tool_choice: "auto",
+    }),
+  });
+
+  if (res.status === 429) throw new RateLimitedError("groq rate limit");
+  if (!res.ok) throw new Error(`Groq ${res.status}: ${await res.text()}`);
+  return (await res.json()) as GroqResponse;
+}
+
+function safeArgs(raw: string): unknown {
+  try {
+    return JSON.parse(raw || "{}");
+  } catch {
+    return {};
+  }
+}
+
 export async function POST(request: NextRequest) {
-  if (!process.env.ANTHROPIC_API_KEY) {
+  if (!process.env.GROQ_API_KEY) {
     return NextResponse.json({ error: "unavailable" }, { status: 503 });
   }
 
@@ -88,52 +138,61 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "rate_limited" }, { status: 429 });
   }
 
-  const client = new Anthropic();
-  const system = systemPrompt({
-    hasLocation: parsed.location !== null,
-    locale: parsed.locale,
-  });
-  const messages: Anthropic.MessageParam[] = parsed.messages.map((m) => ({
-    role: m.role,
-    content: m.content,
-  }));
+  const messages: GroqMessage[] = [
+    {
+      role: "system",
+      content: systemPrompt({
+        hasLocation: parsed.location !== null,
+        locale: parsed.locale,
+      }),
+    },
+    ...parsed.messages.map(
+      (m): GroqMessage => ({ role: m.role, content: m.content }),
+    ),
+  ];
 
   try {
     for (let step = 0; step < MAX_STEPS; step++) {
-      const response = await client.messages.create({
-        model: MODEL,
-        max_tokens: 700,
-        system,
-        tools: TOOLS,
-        messages,
-      });
+      const response = await callGroq(messages);
+      const choice = response.choices?.[0];
+      if (!choice) break;
 
-      if (response.stop_reason !== "tool_use") {
-        const reply = response.content
-          .filter((b): b is Anthropic.TextBlock => b.type === "text")
-          .map((b) => b.text)
-          .join("\n")
-          .trim();
+      const toolCalls = choice.message.tool_calls ?? [];
+
+      if (toolCalls.length === 0) {
+        const reply = (choice.message.content ?? "").trim();
         if (!reply) break;
         return NextResponse.json({ reply });
       }
 
-      messages.push({ role: "assistant", content: response.content });
+      messages.push({
+        role: "assistant",
+        content: choice.message.content,
+        tool_calls: toolCalls,
+      });
 
-      const results: Anthropic.ToolResultBlockParam[] = await Promise.all(
-        response.content
-          .filter((b): b is Anthropic.ToolUseBlock => b.type === "tool_use")
-          .map(async (block) => ({
-            type: "tool_result" as const,
-            tool_use_id: block.id,
+      const results = await Promise.all(
+        toolCalls.map(
+          async (call): Promise<GroqMessage> => ({
+            role: "tool",
+            tool_call_id: call.id,
             content: JSON.stringify(
-              await runTool(supabase, block.name, block.input, parsed.location),
+              await runTool(
+                supabase,
+                call.function.name,
+                safeArgs(call.function.arguments),
+                parsed.location,
+              ),
             ),
-          })),
+          }),
+        ),
       );
-      messages.push({ role: "user", content: results });
+      messages.push(...results);
     }
   } catch (err) {
+    if (err instanceof RateLimitedError) {
+      return NextResponse.json({ error: "rate_limited" }, { status: 429 });
+    }
     console.error("[chat]", err);
     return NextResponse.json({ error: "upstream" }, { status: 502 });
   }

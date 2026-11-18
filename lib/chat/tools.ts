@@ -1,41 +1,59 @@
-import type Anthropic from "@anthropic-ai/sdk";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/database";
 
 export type Point = { lat: number; lng: number };
 
-export const TOOLS: Anthropic.Tool[] = [
+// OpenAI-compatible tool format (used by Groq)
+export type ChatTool = {
+  type: "function";
+  function: {
+    name: string;
+    description: string;
+    parameters: Record<string, unknown>;
+  };
+};
+
+export const TOOLS: ChatTool[] = [
   {
-    name: "search_products",
-    description:
-      "Search products by name across approved shops. Returns matching products with price, unit, stock, the shop, and whether that shop delivers to the user's location. The query may be Bengali or English; try both if nothing is found.",
-    input_schema: {
-      type: "object",
-      properties: {
-        query: {
-          type: "string",
-          description: "Product name or keyword, for example rice or চাল",
+    type: "function",
+    function: {
+      name: "search_products",
+      description:
+        "Search products by name across approved shops. Returns matching products with price, unit, stock, the shop, and whether that shop delivers to the user's location. The query may be Bengali or English; try both if nothing is found.",
+      parameters: {
+        type: "object",
+        properties: {
+          query: {
+            type: "string",
+            description: "Product name or keyword, for example rice or চাল",
+          },
         },
+        required: ["query"],
       },
-      required: ["query"],
     },
   },
   {
-    name: "list_nearby_shops",
-    description:
-      "List shops that deliver to the user's current location, nearest first. Needs the user's location.",
-    input_schema: { type: "object", properties: {} },
+    type: "function",
+    function: {
+      name: "list_nearby_shops",
+      description:
+        "List shops that deliver to the user's current location, nearest first. Needs the user's location.",
+      parameters: { type: "object", properties: {} },
+    },
   },
   {
-    name: "list_shop_products",
-    description:
-      "List what one shop sells (up to 30 products). Use a shop_id from earlier tool results.",
-    input_schema: {
-      type: "object",
-      properties: {
-        shop_id: { type: "string", description: "The shop's UUID" },
+    type: "function",
+    function: {
+      name: "list_shop_products",
+      description:
+        "List what one shop sells (up to 30 products). Use a shop_id from earlier tool results.",
+      parameters: {
+        type: "object",
+        properties: {
+          shop_id: { type: "string", description: "The shop's UUID" },
+        },
+        required: ["shop_id"],
       },
-      required: ["shop_id"],
     },
   },
 ];
