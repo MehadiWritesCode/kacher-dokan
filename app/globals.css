@@ -224,3 +224,53 @@ body {
 .scroll-thin::-webkit-scrollbar-thumb:hover {
   background: color-mix(in srgb, var(--muted) 70%, transparent);
 }
+
+/* ---------- Confirm dialog animation ---------- */
+
+.confirm-dialog[open] {
+  animation: confirm-sheet-up 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.confirm-dialog[open]::backdrop {
+  animation: confirm-fade 0.2s ease-out;
+}
+
+@keyframes confirm-sheet-up {
+  from {
+    opacity: 0;
+    transform: translateY(2rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes confirm-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(0.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes confirm-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (min-width: 640px) {
+  .confirm-dialog[open] {
+    animation-name: confirm-pop;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .confirm-dialog[open],
+  .confirm-dialog[open]::backdrop {
+    animation: none;
+  }
+}

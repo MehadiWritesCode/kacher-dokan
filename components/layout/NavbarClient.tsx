@@ -15,6 +15,7 @@ import CartLink from "@/components/cart/CartLink";
 import PendingBadge from "@/components/order/PendingBadge";
 import CountBadge from "@/components/ui/CountBadge";
 import MessagesLink from "@/components/messages/MessagesLink";
+import ConfirmDialog from "@/components/ui/ConfirmDialog";
 
 type Role = "customer" | "shopkeeper" | "admin";
 export type NavUser = {
@@ -33,6 +34,9 @@ export default function NavbarClient({ user }: { user: NavUser | null }) {
   const router = useRouter();
 
   const [userOpen, setUserOpen] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+  const [logoutError, setLogoutError] = useState("");
   const userRef = useRef<HTMLDivElement>(null);
   const showCart = !user || user.role === "customer";
   const showMessages = user?.role === "customer" || user?.role === "shopkeeper";
@@ -94,9 +98,23 @@ export default function NavbarClient({ user }: { user: NavUser | null }) {
       ) : undefined,
   }));
 
-  async function logout() {
-    await createClient().auth.signOut();
+  function askLogout() {
     setUserOpen(false);
+    setLogoutError("");
+    setConfirmOpen(true);
+  }
+
+  async function logout() {
+    setLoggingOut(true);
+    setLogoutError("");
+    const { error } = await createClient().auth.signOut();
+    setLoggingOut(false);
+
+    if (error) {
+      setLogoutError(t.nav.logoutFailed);
+      return;
+    }
+    setConfirmOpen(false);
     router.replace("/");
     router.refresh();
   }
@@ -189,7 +207,7 @@ export default function NavbarClient({ user }: { user: NavUser | null }) {
                     <button
                       type="button"
                       role="menuitem"
-                      onClick={logout}
+                      onClick={askLogout}
                       className="flex w-full items-center gap-2 px-4 py-3 text-sm text-danger transition hover:bg-danger/10"
                     >
                       <LogOut className="size-4" aria-hidden />
@@ -235,7 +253,7 @@ export default function NavbarClient({ user }: { user: NavUser | null }) {
                   }
                 : null
             }
-            onLogout={logout}
+            onLogout={askLogout}
             loginLabel={t.nav.login}
             signupLabel={t.nav.signup}
             logoutLabel={t.nav.logout}
@@ -248,6 +266,18 @@ export default function NavbarClient({ user }: { user: NavUser | null }) {
           />
         </div>
       </div>
+      <ConfirmDialog
+        open={confirmOpen}
+        onClose={() => setConfirmOpen(false)}
+        onConfirm={() => void logout()}
+        title={t.nav.logoutTitle}
+        description={t.nav.logoutBody}
+        confirmLabel={loggingOut ? t.nav.loggingOut : t.nav.logout}
+        cancelLabel={t.nav.logoutCancel}
+        icon={<LogOut className="size-6" aria-hidden />}
+        busy={loggingOut}
+        error={logoutError}
+      />
     </header>
   );
 }
