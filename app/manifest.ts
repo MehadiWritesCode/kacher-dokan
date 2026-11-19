@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Parar-Dokan | পাড়ার দোকান",
-    short_name: "Parar-Dokan",
+    name: "Kacher-Dokan | কাছের দোকান",
+    short_name: "Kacher-Dokan",
     description:
       "Hyperlocal marketplace connecting neighborhood shops with nearby customers.",
     start_url: "/",

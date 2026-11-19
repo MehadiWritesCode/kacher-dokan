@@ -2,7 +2,7 @@ import type { Locale } from "./config";
 
 const en = {
   common: {
-    appName: "Parar-Dokan",
+    appName: "Kacher-Dokan",
     toggleTheme: "Toggle dark mode",
     showPassword: "Show password",
     hidePassword: "Hide password",
@@ -701,7 +701,7 @@ export type Dictionary = typeof en;
 
 const bn: Dictionary = {
   common: {
-    appName: "পাড়ার দোকান",
+    appName: "কাছের দোকান",
     toggleTheme: "ডার্ক মোড পরিবর্তন করুন",
     showPassword: "পাসওয়ার্ড দেখুন",
     hidePassword: "পাসওয়ার্ড লুকান",
@@ -1284,7 +1284,7 @@ const bn: Dictionary = {
     signup: "সাইন আপ",
     openApp: "অ্যাপ খুলুন",
     badge: "হাইপারলোকাল মার্কেটপ্লেস",
-    title: "আপনার পাড়ার দোকান, পৌঁছে যাবে আপনার দরজায়",
+    title: "আপনার কাছের দোকান, পৌঁছে যাবে আপনার দরজায়",
     subtitle:
       "ম্যাপে কাছের দোকান খুঁজুন, দেখুন কোন দোকান আপনার এলাকায় ডেলিভারি দেয়, আর কয়েক ট্যাপেই অর্ডার করুন।",
     ctaExplore: "কাছের দোকান খুঁজুন",
@@ -1308,12 +1308,12 @@ const bn: Dictionary = {
     shopsBody:
       "কয়েক মিনিটেই দোকান অনলাইনে তুলুন। পণ্য যোগ করুন, কতদূর ডেলিভারি দেবেন ঠিক করুন, আর সঙ্গে সঙ্গে অর্ডার পান।",
     shopsCta: "দোকানদার অ্যাকাউন্ট খুলুন",
-    footer: "পাড়ার দোকানদারদের জন্য তৈরি।",
+    footer: "কাছের দোকানদারদের জন্য তৈরি।",
   },
   brand: {
-    tagline: "আপনার পাড়ার দোকান, এখন অনলাইনে।",
+    tagline: "আপনার কাছের দোকান, এখন অনলাইনে।",
     description:
-      "নিজের পাড়ার দোকান থেকে সহজে কেনাকাটা করুন, ঘরে বসেই ডেলিভারি পান।",
+      "নিজের কাছের দোকান থেকে সহজে কেনাকাটা করুন, ঘরে বসেই ডেলিভারি পান।",
     points: [
       "ম্যাপে কাছের দোকান দেখুন",
       "প্রতিটি দোকান নিজের ডেলিভারি রেঞ্জ ঠিক করে",

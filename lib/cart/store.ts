@@ -24,8 +24,8 @@ export const EMPTY_CART: CartState = {
 export const MAX_QTY = 50;
 export const MAX_LINES = 30;
 
-export const CART_KEY = "parar-dokan:cart";
-export const CART_EVENT = "parar-dokan:cart-change";
+export const CART_KEY = "kacher-dokan:cart";
+export const CART_EVENT = "kacher-dokan:cart-change";
 
 let memoryRaw: string | null = null;
 

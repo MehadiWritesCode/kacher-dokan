@@ -26,7 +26,7 @@ const COMMON = [
   "000000",
   "bangladesh",
   "dhaka",
-  "paradokan",
+  "kacherdokan",
   "pardokan",
 ];
 

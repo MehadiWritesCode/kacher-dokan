@@ -1,7 +1,7 @@
 export type SavedLocation = { lat: number; lng: number; label?: string };
 
-export const LOCATION_KEY = "parar-dokan:location";
-export const LOCATION_EVENT = "parar-dokan:location-change";
+export const LOCATION_KEY = "kacher-dokan:location";
+export const LOCATION_EVENT = "kacher-dokan:location-change";
 
 let memoryRaw: string | null = null;
 

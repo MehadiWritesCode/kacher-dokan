@@ -1,4 +1,4 @@
-# 🏪 kacher-dokan (পাড়ার দোকান)
+# 🏪 kacher-dokan (কাছের দোকান)
 
 > Hyperlocal marketplace connecting neighborhood shops with nearby customers.
 > Shops set their own delivery radius, and customers discover them on a map.

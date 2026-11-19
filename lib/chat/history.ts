@@ -12,13 +12,13 @@ export type Chat = {
 };
 export type ChatStore = { chats: Chat[]; activeId: string | null };
 
-export const AI_CHATS_EVENT = "parar-dokan:ai-chats-change";
+export const AI_CHATS_EVENT = "kacher-dokan:ai-chats-change";
 
 const MAX_CHATS = 30;
 const MAX_MSGS = 40;
 const EMPTY: ChatStore = { chats: [], activeId: null };
 
-const storageKey = (userId: string) => `parar-dokan:ai-chats:${userId}`;
+const storageKey = (userId: string) => `kacher-dokan:ai-chats:${userId}`;
 const memory = new Map<string, string>();
 
 export function readRaw(userId: string): string | null {

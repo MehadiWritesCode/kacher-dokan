@@ -13,7 +13,7 @@ export default function Logo({
   return (
     <Image
       src="/images/logo.png"
-      alt="Parar-Dokan"
+      alt="Kacher-Dokan"
       width={512}
       height={512}
       priority={priority}

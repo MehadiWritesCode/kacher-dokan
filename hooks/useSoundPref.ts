@@ -2,8 +2,8 @@
 
 import { useCallback, useSyncExternalStore } from "react";
 
-const KEY = "parar-dokan:order-sound";
-const EVENT = "parar-dokan:order-sound-change";
+const KEY = "kacher-dokan:order-sound";
+const EVENT = "kacher-dokan:order-sound-change";
 
 let memory: string | null = null;
 

@@ -20,12 +20,12 @@ const notoBn = Noto_Sans_Bengali({
 
 export const metadata: Metadata = {
   title: {
-    default: "Parar-Dokan | পাড়ার দোকান",
-    template: "%s | Parar-Dokan",
+    default: "Kacher-Dokan | কাছের দোকান",
+    template: "%s | Kacher-Dokan",
   },
   description:
     "Hyperlocal marketplace connecting neighborhood shops with nearby customers.",
-  applicationName: "Parar-Dokan",
+  applicationName: "Kacher-Dokan",
   icons: {
     icon: [
       { url: "/icons/favicon-16x16.png", sizes: "16x16", type: "image/png" },
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
   },
   appleWebApp: {
     capable: true,
-    title: "Parar-Dokan",
+    title: "Kacher-Dokan",
     statusBarStyle: "default",
   },
 };
