@@ -16,6 +16,7 @@ import { useCartCheck } from "@/hooks/useCartCheck";
 import { MAX_QTY, clearCart, removeItem, setQty } from "@/lib/cart/store";
 import type { UnitKey } from "@/lib/constants/products";
 import { formatPrice } from "@/lib/utils/format";
+import { CartSkeleton } from "@/components/ui/Skeletons";
 
 function Notice({
   tone,
@@ -49,13 +50,7 @@ export default function CartView() {
   const check = useCartCheck(cart.shopId, cart.items);
   const nf = locale === "bn" ? "bn-BD" : "en-US";
 
-  if (!ready) {
-    return (
-      <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">
-        <div className="h-64 animate-pulse rounded-2xl bg-border/50" />
-      </div>
-    );
-  }
+  if (!ready) return <CartSkeleton />;
 
   if (cart.items.length === 0) {
     return (

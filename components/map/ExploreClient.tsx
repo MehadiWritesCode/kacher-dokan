@@ -16,10 +16,11 @@ import { useSavedLocation } from "@/hooks/useSavedLocation";
 import { saveLocation } from "@/lib/utils/location";
 import type { LatLng, MapFocus } from "@/lib/utils/geo";
 import type { NearbyShop } from "@/types";
+import { ShopRowSkeleton } from "@/components/ui/Skeletons";
 
 const ShopMap = dynamic(() => import("@/components/map/ShopMap"), {
   ssr: false,
-  loading: () => <div className="h-full w-full animate-pulse bg-border/50" />,
+  loading: () => <div className="shimmer h-full w-full" />,
 });
 
 type Result = { key: string; shops: NearbyShop[]; failed: boolean };
@@ -177,11 +178,8 @@ export default function ExploreClient() {
   } else if (loading) {
     body = (
       <ul className="space-y-3 p-4" aria-hidden>
-        {[0, 1, 2].map((i) => (
-          <li
-            key={i}
-            className="h-[6.25rem] animate-pulse rounded-2xl bg-border/50"
-          />
+        {[0, 1, 2, 3].map((i) => (
+          <ShopRowSkeleton key={i} delay={i * 0.1} />
         ))}
       </ul>
     );

@@ -30,7 +30,7 @@ const LocationPicker = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="h-[68dvh] min-h-[24rem] animate-pulse bg-border/50 sm:h-[30rem] sm:min-h-0 sm:rounded-2xl" />
+      <div className="shimmer h-[68dvh] min-h-[24rem] sm:h-[30rem] sm:min-h-0 sm:rounded-2xl" />
     ),
   },
 );

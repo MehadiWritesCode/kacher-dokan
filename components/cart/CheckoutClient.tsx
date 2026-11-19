@@ -18,6 +18,7 @@ import { clearCart } from "@/lib/cart/store";
 import { distanceM } from "@/lib/utils/geo";
 import { formatPrice, normalizePhone } from "@/lib/utils/format";
 import type { SavedAddress } from "@/types";
+import { CartSkeleton } from "@/components/ui/Skeletons";
 
 function Block({
   tone = "warn",
@@ -77,13 +78,7 @@ export default function CheckoutClient({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  if (!ready) {
-    return (
-      <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">
-        <div className="h-64 animate-pulse rounded-2xl bg-border/50" />
-      </div>
-    );
-  }
+  if (!ready) return <CartSkeleton />;
 
   if (cart.items.length === 0) {
     return (

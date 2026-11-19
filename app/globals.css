@@ -274,3 +274,51 @@ body {
     animation: none;
   }
 }
+
+/* ---------- Shimmer skeleton ---------- */
+
+.shimmer {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background-color: color-mix(in srgb, var(--foreground) 7%, transparent);
+}
+.shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    100deg,
+    transparent 15%,
+    color-mix(in srgb, var(--primary) 10%, transparent) 38%,
+    rgb(255 255 255 / 0.6) 50%,
+    color-mix(in srgb, var(--primary) 10%, transparent) 62%,
+    transparent 85%
+  );
+  animation: shimmer-sweep 1.7s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  animation-delay: var(--shimmer-delay, 0s);
+}
+.dark .shimmer::after {
+  background: linear-gradient(
+    100deg,
+    transparent 15%,
+    color-mix(in srgb, var(--primary) 12%, transparent) 38%,
+    rgb(255 255 255 / 0.09) 50%,
+    color-mix(in srgb, var(--primary) 12%, transparent) 62%,
+    transparent 85%
+  );
+}
+
+@keyframes shimmer-sweep {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shimmer::after {
+    animation: none;
+    display: none;
+  }
+}
