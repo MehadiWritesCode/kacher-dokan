@@ -18,7 +18,7 @@ export default async function SiteLayout({
       <Navbar />
       <div className="flex-1">{children}</div>
       <Footer />
-      <ChatWidget loggedIn={Boolean(user)} />
+      <ChatWidget userId={user?.id ?? null} />
     </div>
   );
 }

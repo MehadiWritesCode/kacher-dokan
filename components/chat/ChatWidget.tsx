@@ -4,56 +4,80 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  ArrowLeft,
+  History,
   LoaderCircle,
   MapPin,
-  MessageCircle,
-  RotateCcw,
+  Plus,
   SendHorizontal,
   Sparkles,
+  Trash2,
   X,
 } from "lucide-react";
 import { useLocale } from "@/components/providers/LocaleProvider";
+import Modal from "@/components/ui/Modal";
 import RichText from "@/components/chat/RichText";
+import { useAiChats } from "@/hooks/useAiChats";
 import { useSavedLocation } from "@/hooks/useSavedLocation";
+import { formatDateTime } from "@/lib/utils/format";
 import { saveLocation } from "@/lib/utils/location";
-
-type Msg = { id: number; role: "user" | "assistant"; content: string };
 
 const MAX_LEN = 500;
 
-export default function ChatWidget({ loggedIn }: { loggedIn: boolean }) {
+type Confirm = { kind: "one"; id: string } | { kind: "all" } | null;
+
+export default function ChatWidget({ userId }: { userId: string | null }) {
   const { t, locale } = useLocale();
   const c = t.chat;
   const pathname = usePathname();
   const saved = useSavedLocation();
+  const {
+    chats,
+    activeId,
+    activeChat,
+    append,
+    select,
+    startNew,
+    remove,
+    clearAll,
+  } = useAiChats(userId);
 
   const [open, setOpen] = useState(false);
-  const [messages, setMessages] = useState<Msg[]>([]);
+  const [view, setView] = useState<"chat" | "history">("chat");
   const [input, setInput] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [pendingId, setPendingId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [locating, setLocating] = useState(false);
+  const [confirm, setConfirm] = useState<Confirm>(null);
 
-  const idRef = useRef(0);
   const endRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
+  const messages = activeChat?.messages ?? [];
+  const busy = pendingId !== null;
+  const showBusy = pendingId !== null && pendingId === activeId;
+
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [messages, busy, open]);
+  }, [messages.length, showBusy, open, view, activeId]);
 
   useEffect(() => {
     if (!open) return;
-    inputRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key !== "Escape") return;
+      // A confirm dialog handles its own Escape
+      if (document.querySelector("dialog[open]")) return;
+      setOpen(false);
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [open]);
 
-  // Shop owners and admins don't need a shopping assistant,
-  // and the floating button would overlap the "Send" button in message threads
+  useEffect(() => {
+    if (open && view === "chat") inputRef.current?.focus();
+  }, [open, view, activeId]);
+
+  // Shop owners, admins and the messaging pages don't need the assistant
   if (
     pathname.startsWith("/dashboard") ||
     pathname.startsWith("/admin") ||
@@ -66,25 +90,25 @@ export default function ChatWidget({ loggedIn }: { loggedIn: boolean }) {
 
   async function send(raw: string) {
     const text = raw.trim().slice(0, MAX_LEN);
-    if (!text || busy) return;
+    if (!text || busy || !userId) return;
 
     setError("");
-    const next: Msg[] = [
-      ...messages,
-      { id: ++idRef.current, role: "user", content: text },
-    ];
-    setMessages(next);
     setInput("");
-    setBusy(true);
+
+    const history = [...messages, { role: "user" as const, content: text }]
+      .slice(-10)
+      .map(({ role, content }) => ({ role, content }));
+
+    const chatId = append(activeId, [{ role: "user", content: text }]);
+    if (!chatId) return;
+    setPendingId(chatId);
 
     try {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          messages: next
-            .slice(-10)
-            .map(({ role, content }) => ({ role, content })),
+          messages: history,
           location: saved ? { lat: saved.lat, lng: saved.lng } : null,
           locale,
         }),
@@ -105,16 +129,38 @@ export default function ChatWidget({ loggedIn }: { loggedIn: boolean }) {
         );
         return;
       }
-      const reply = data.reply;
-      setMessages((list) => [
-        ...list,
-        { id: ++idRef.current, role: "assistant", content: reply },
-      ]);
+      // Goes to the chat that asked, even if the user switched meanwhile
+      append(chatId, [{ role: "assistant", content: data.reply }]);
     } catch {
       setError(c.errors.generic);
     } finally {
-      setBusy(false);
+      setPendingId(null);
     }
+  }
+
+  function startNewChat() {
+    startNew();
+    setView("chat");
+    setError("");
+    setInput("");
+  }
+
+  function openChat(id: string) {
+    select(id);
+    setView("chat");
+    setError("");
+  }
+
+  function runConfirm() {
+    if (!confirm) return;
+    if (confirm.kind === "one") {
+      remove(confirm.id);
+    } else {
+      clearAll();
+      setView("chat");
+    }
+    setConfirm(null);
+    setError("");
   }
 
   function locate() {
@@ -134,14 +180,12 @@ export default function ChatWidget({ loggedIn }: { loggedIn: boolean }) {
     if (window.matchMedia("(max-width: 639px)").matches) setOpen(false);
   }
 
-  function reset() {
-    setMessages([]);
-    setError("");
-    setInput("");
-  }
+  const iconBtn =
+    "flex size-8 shrink-0 items-center justify-center rounded-full text-muted transition hover:bg-foreground/5 hover:text-foreground disabled:opacity-40 disabled:hover:bg-transparent";
 
   return (
     <>
+      {/* Launcher */}
       {!open && (
         <div
           className={`fixed right-4 z-50 ${
@@ -232,37 +276,68 @@ export default function ChatWidget({ loggedIn }: { loggedIn: boolean }) {
           aria-label={c.title}
           className="fixed inset-x-0 bottom-0 z-[60] flex h-[min(85dvh,40rem)] flex-col overflow-hidden rounded-t-2xl border border-border bg-background shadow-2xl sm:inset-x-auto sm:bottom-5 sm:right-5 sm:h-[34rem] sm:w-[24rem] sm:rounded-2xl"
         >
-          <header className="flex items-center gap-3 border-b border-border bg-card px-4 py-3">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-              <Sparkles className="size-5" aria-hidden />
-            </span>
-            <div className="min-w-0 flex-1">
-              <h2 className="truncate text-sm font-semibold">{c.title}</h2>
-              <p className="truncate text-xs text-muted">{c.subtitle}</p>
-            </div>
-            {messages.length > 0 && (
+          <header className="flex items-center gap-2 border-b border-border bg-card px-3 py-3">
+            {view === "history" ? (
               <button
                 type="button"
-                onClick={reset}
-                aria-label={c.newChat}
-                title={c.newChat}
-                className="flex size-8 items-center justify-center rounded-full text-muted transition hover:bg-foreground/5 hover:text-foreground"
+                onClick={() => setView("chat")}
+                aria-label={c.backToChat}
+                title={c.backToChat}
+                className={iconBtn}
               >
-                <RotateCcw className="size-4" aria-hidden />
+                <ArrowLeft className="size-5" aria-hidden />
               </button>
+            ) : (
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                <Sparkles className="size-5" aria-hidden />
+              </span>
             )}
+
+            <div className="min-w-0 flex-1">
+              <h2 className="truncate text-sm font-semibold">
+                {view === "history" ? c.history : c.title}
+              </h2>
+              {view === "chat" && (
+                <p className="truncate text-xs text-muted">{c.subtitle}</p>
+              )}
+            </div>
+
+            {userId && view === "chat" && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setView("history")}
+                  aria-label={c.history}
+                  title={c.history}
+                  className={iconBtn}
+                >
+                  <History className="size-5" aria-hidden />
+                </button>
+                <button
+                  type="button"
+                  onClick={startNewChat}
+                  disabled={activeId === null}
+                  aria-label={c.newChat}
+                  title={c.newChat}
+                  className={iconBtn}
+                >
+                  <Plus className="size-5" aria-hidden />
+                </button>
+              </>
+            )}
+
             <button
               type="button"
               onClick={() => setOpen(false)}
               aria-label={c.close}
               title={c.close}
-              className="flex size-8 items-center justify-center rounded-full text-muted transition hover:bg-foreground/5 hover:text-foreground"
+              className={iconBtn}
             >
               <X className="size-5" aria-hidden />
             </button>
           </header>
 
-          {!loggedIn ? (
+          {!userId ? (
             <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
               <h3 className="text-lg font-semibold">{c.loginTitle}</h3>
               <p className="text-sm text-muted">{c.loginBody}</p>
@@ -273,6 +348,69 @@ export default function ChatWidget({ loggedIn }: { loggedIn: boolean }) {
                 {c.loginCta}
               </Link>
             </div>
+          ) : view === "history" ? (
+            <>
+              <div className="scroll-thin flex-1 overflow-y-auto overscroll-contain">
+                {chats.length === 0 ? (
+                  <p className="px-6 py-12 text-center text-sm text-muted">
+                    {c.historyEmpty}
+                  </p>
+                ) : (
+                  <ul className="divide-y divide-border">
+                    {chats.map((chat) => (
+                      <li
+                        key={chat.id}
+                        className={`flex items-center gap-1 ${
+                          chat.id === activeId ? "bg-primary/5" : ""
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => openChat(chat.id)}
+                          className="min-w-0 flex-1 px-4 py-3 text-left transition hover:bg-foreground/5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/25"
+                        >
+                          <span className="block truncate text-sm font-medium">
+                            {chat.title}
+                          </span>
+                          <span className="font-num block text-xs text-muted">
+                            {formatDateTime(
+                              new Date(chat.updatedAt).toISOString(),
+                              locale,
+                            )}
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setConfirm({ kind: "one", id: chat.id })
+                          }
+                          aria-label={`${c.deleteChat}: ${chat.title}`}
+                          title={c.deleteChat}
+                          className="mr-2 flex size-9 shrink-0 items-center justify-center rounded-lg text-muted transition hover:bg-danger/10 hover:text-danger"
+                        >
+                          <Trash2 className="size-4" aria-hidden />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              <div className="space-y-2 border-t border-border bg-card px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3">
+                {chats.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setConfirm({ kind: "all" })}
+                    className="w-full rounded-xl border border-danger/40 px-4 py-2 text-sm font-semibold text-danger transition hover:bg-danger/10"
+                  >
+                    {c.clearAll}
+                  </button>
+                )}
+                <p className="text-center text-[11px] text-muted">
+                  {c.savedLocal}
+                </p>
+              </div>
+            </>
           ) : (
             <>
               {!saved && (
@@ -312,7 +450,8 @@ export default function ChatWidget({ loggedIn }: { loggedIn: boolean }) {
                         key={q}
                         type="button"
                         onClick={() => void send(q)}
-                        className="rounded-full border border-border bg-card px-3 py-1.5 text-left text-xs font-medium transition hover:border-primary hover:text-primary"
+                        disabled={busy}
+                        className="rounded-full border border-border bg-card px-3 py-1.5 text-left text-xs font-medium transition hover:border-primary hover:text-primary disabled:opacity-60"
                       >
                         {q}
                       </button>
@@ -338,7 +477,7 @@ export default function ChatWidget({ loggedIn }: { loggedIn: boolean }) {
                   ),
                 )}
 
-                {busy && (
+                {showBusy && (
                   <div className="flex w-fit items-center gap-2 rounded-2xl rounded-tl-sm bg-card px-3.5 py-2.5 text-sm text-muted">
                     <LoaderCircle className="size-4 animate-spin" aria-hidden />
                     {c.thinking}
@@ -392,6 +531,35 @@ export default function ChatWidget({ loggedIn }: { loggedIn: boolean }) {
               </form>
             </>
           )}
+
+          <Modal
+            open={confirm !== null}
+            onClose={() => setConfirm(null)}
+            title={confirm?.kind === "all" ? c.clearTitle : c.deleteTitle}
+            closeLabel={c.close}
+          >
+            <div className="space-y-5">
+              <p className="text-muted">
+                {confirm?.kind === "all" ? c.clearBody : c.deleteBody}
+              </p>
+              <div className="grid grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onClick={() => setConfirm(null)}
+                  className="rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-semibold transition hover:bg-foreground/5"
+                >
+                  {c.cancel}
+                </button>
+                <button
+                  type="button"
+                  onClick={runConfirm}
+                  className="rounded-xl bg-danger px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-90"
+                >
+                  {confirm?.kind === "all" ? c.confirmClear : c.confirmDelete}
+                </button>
+              </div>
+            </div>
+          </Modal>
         </div>
       )}
     </>

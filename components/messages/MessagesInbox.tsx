@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { MessageSquare } from "lucide-react";
+import { MessageSquare, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useLocale } from "@/components/providers/LocaleProvider";
 import Avatar from "@/components/ui/Avatar";
+import DeleteChatDialog from "@/components/messages/DeleteChatDialog";
 import { formatDateTime } from "@/lib/utils/format";
 import type { ConversationRow } from "@/types";
 
@@ -18,6 +19,7 @@ export default function MessagesInbox({
   const m = t.messages;
   const nf = locale === "bn" ? "bn-BD" : "en-US";
   const [rows, setRows] = useState<ConversationRow[]>(initial);
+  const [deleting, setDeleting] = useState<string | null>(null);
 
   useEffect(() => {
     const supabase = createClient();
@@ -68,12 +70,15 @@ export default function MessagesInbox({
               ? (row.customer_name ?? m.customer)
               : row.shop_name;
             return (
-              <li key={row.id}>
+              <li
+                key={row.id}
+                className={`flex items-center gap-1 rounded-2xl border bg-card transition hover:border-primary/50 ${
+                  row.unread > 0 ? "border-primary/50" : "border-border"
+                }`}
+              >
                 <Link
                   href={`/messages/${row.id}`}
-                  className={`flex items-center gap-3 rounded-2xl border bg-card p-3 transition hover:border-primary/50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/25 sm:p-4 ${
-                    row.unread > 0 ? "border-primary/50" : "border-border"
-                  }`}
+                  className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl p-3 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/25 sm:p-4"
                 >
                   <Avatar
                     name={name}
@@ -120,11 +125,30 @@ export default function MessagesInbox({
                     </div>
                   </div>
                 </Link>
+
+                <button
+                  type="button"
+                  onClick={() => setDeleting(row.id)}
+                  aria-label={`${m.deleteChat}: ${name}`}
+                  title={m.deleteChat}
+                  className="mr-2 flex size-10 shrink-0 items-center justify-center rounded-xl text-muted transition hover:bg-danger/10 hover:text-danger focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-danger/20"
+                >
+                  <Trash2 className="size-4" aria-hidden />
+                </button>
               </li>
             );
           })}
         </ul>
       )}
+
+      <DeleteChatDialog
+        conversationId={deleting}
+        onClose={() => setDeleting(null)}
+        onDeleted={(id) => {
+          setRows((list) => list.filter((r) => r.id !== id));
+          setDeleting(null);
+        }}
+      />
     </div>
   );
 }

@@ -85,31 +85,37 @@ export type Database = {
       conversations: {
         Row: {
           created_at: string
+          customer_cleared_at: string | null
           customer_id: string
           customer_unread: number
           id: string
           last_message_at: string
           last_message_preview: string | null
+          shop_cleared_at: string | null
           shop_id: string
           shop_unread: number
         }
         Insert: {
           created_at?: string
+          customer_cleared_at?: string | null
           customer_id: string
           customer_unread?: number
           id?: string
           last_message_at?: string
           last_message_preview?: string | null
+          shop_cleared_at?: string | null
           shop_id: string
           shop_unread?: number
         }
         Update: {
           created_at?: string
+          customer_cleared_at?: string | null
           customer_id?: string
           customer_unread?: number
           id?: string
           last_message_at?: string
           last_message_preview?: string | null
+          shop_cleared_at?: string | null
           shop_id?: string
           shop_unread?: number
         }
@@ -655,6 +661,7 @@ export type Database = {
       }
       become_shopkeeper: { Args: never; Returns: undefined }
       cancel_my_order: { Args: { p_id: string }; Returns: undefined }
+      clear_conversation: { Args: { p_id: string }; Returns: undefined }
       consume_chat_quota: { Args: never; Returns: boolean }
       delete_my_address: { Args: { p_id: string }; Returns: undefined }
       disablelongtransactions: { Args: never; Returns: string }

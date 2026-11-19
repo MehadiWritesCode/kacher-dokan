@@ -2,13 +2,15 @@
 
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, LoaderCircle, SendHorizontal } from "lucide-react";
+import { ArrowLeft, LoaderCircle, SendHorizontal, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useLocale } from "@/components/providers/LocaleProvider";
 import Avatar from "@/components/ui/Avatar";
 import { inputClass } from "@/components/ui/Field";
 import { dayKey, formatDay, formatTimeOfDay } from "@/lib/utils/format";
 import type { DirectMessage } from "@/types";
+import { useRouter } from "next/navigation";
+import DeleteChatDialog from "@/components/messages/DeleteChatDialog";
 
 type Props = {
   conversationId: string;
@@ -39,7 +41,8 @@ export default function ChatThread({
 }: Props) {
   const { t, locale } = useLocale();
   const m = t.messages;
-
+  const router = useRouter();
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [messages, setMessages] = useState<DirectMessage[]>(initialMessages);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
@@ -167,6 +170,15 @@ export default function ChatThread({
             <ArrowLeft className="size-5" aria-hidden />
           </Link>
           {header}
+          <button
+            type="button"
+            onClick={() => setConfirmDelete(true)}
+            aria-label={m.deleteChat}
+            title={m.deleteChat}
+            className="ml-auto flex size-9 shrink-0 items-center justify-center rounded-full text-muted transition hover:bg-danger/10 hover:text-danger"
+          >
+            <Trash2 className="size-5" aria-hidden />
+          </button>
         </header>
 
         <div
@@ -265,6 +277,14 @@ export default function ChatThread({
           </div>
         </form>
       </div>
+      <DeleteChatDialog
+        conversationId={confirmDelete ? conversationId : null}
+        onClose={() => setConfirmDelete(false)}
+        onDeleted={() => {
+          router.push("/messages");
+          router.refresh();
+        }}
+      />
     </div>
   );
 }
