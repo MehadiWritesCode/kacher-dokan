@@ -568,6 +568,13 @@ const en = {
       admin: "Admin",
     },
   },
+  notFound: {
+    title: "Page not found",
+    body: "The page you're looking for doesn't exist, or the shop may have moved. Let's get you back on track.",
+    home: "Go to home",
+    explore: "Find nearby shops",
+    back: "Go back",
+  },
   home: {
     login: "Log in",
     signup: "Sign up",
@@ -1264,6 +1271,13 @@ const bn: Dictionary = {
       shopkeeper: "দোকানদার",
       admin: "অ্যাডমিন",
     },
+  },
+  notFound: {
+    title: "পেজটি খুঁজে পাওয়া যায়নি",
+    body: "আপনি যে পেজটি খুঁজছেন সেটি নেই, অথবা দোকানটি সরে গেছে। চলুন আবার ঠিক পথে ফিরে যাই।",
+    home: "হোমে যান",
+    explore: "কাছের দোকান খুঁজুন",
+    back: "পেছনে যান",
   },
   home: {
     login: "লগইন",

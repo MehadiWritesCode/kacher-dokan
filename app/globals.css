@@ -322,3 +322,23 @@ body {
     display: none;
   }
 }
+
+/* ---------- Not found ---------- */
+
+@keyframes nf-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+.nf-float {
+  animation: nf-float 4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nf-float {
+    animation: none;
+  }
+}

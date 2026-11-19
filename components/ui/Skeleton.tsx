@@ -6,10 +6,11 @@ type Props = {
 };
 
 export default function Skeleton({ className = "", delay = 0 }: Props) {
+  const base = className.includes("rounded") ? "" : "rounded-lg";
   return (
     <div
       aria-hidden
-      className={`shimmer rounded-lg ${className}`}
+      className={`shimmer ${base} ${className}`}
       style={{ "--shimmer-delay": `${delay}s` } as CSSProperties}
     />
   );
