@@ -1,4 +1,4 @@
-# 🏪 Parar-Dokan (পাড়ার দোকান)
+# 🏪 kacher-dokan (পাড়ার দোকান)
 
 > Hyperlocal marketplace connecting neighborhood shops with nearby customers.
 > Shops set their own delivery radius, and customers discover them on a map.
@@ -11,8 +11,15 @@
 
 **🔗 Live Demo:** _coming soon_
 
-<!-- Add a screenshot or GIF here once the map page is ready -->
-<!-- ![Parar-Dokan screenshot](./public/images/screenshot.png) -->
+## 📄 License
+
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPLv3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
+
+Copyright © 2026 **Md. Mehadi Hasan**.
+
+kacher-dokan is licensed under the [GNU Affero General Public License v3.0](./LICENSE) (AGPL-3.0-only), with additional attribution and naming terms under Section 7 of the AGPL-3.0. See the [NOTICE.md](./NOTICE.md) file for details.
+
+## Created by **Md. Mehadi Hasan**.
 
 ---
 
@@ -22,7 +29,7 @@ Neighborhood shops (grocery, pharmacy, stationery, etc.) are where people actual
 
 ## ✅ The Solution
 
-Parar-Dokan lets local shopkeepers create a shop, list products, and define **how far they are willing to deliver**. Customers pick a location and instantly see only the shops that can deliver to them, as markers on a map.
+kacher-dokan lets local shopkeepers create a shop, list products, and define **how far they are willing to deliver**. Customers pick a location and instantly see only the shops that can deliver to them, as markers on a map.
 
 ---
 
@@ -98,7 +105,7 @@ This is exposed as a Supabase RPC function (`nearby_shops`) and backed by a GIST
 ## 🗂 Project Structure
 
 ```
-parar-dokan/
+kacher-dokan/
 ├── app/
 │   ├── (auth)/             # login, signup
 │   ├── explore/            # map + nearby shops
@@ -128,8 +135,8 @@ parar-dokan/
 ### Installation
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/parar-dokan.git
-cd parar-dokan
+git clone https://github.com/YOUR_USERNAME/kacher-dokan.git
+cd kacher-dokan
 npm install
 ```
 
