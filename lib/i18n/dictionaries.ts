@@ -17,6 +17,9 @@ const en = {
   products: {
     title: "Products",
     count: "{n} products",
+    lowStock: "Only {n} left",
+    stockCount: "Stock: {n}",
+    stockOut: "Out of stock (add quantity to restock)",
     add: "Add product",
     close: "Close",
     searchPlaceholder: "Search products",
@@ -52,6 +55,10 @@ const en = {
       photoHint: "JPG, PNG or WebP. Resized automatically.",
       stockLabel: "Available to order",
       save: "Save product",
+      stock: "Stock quantity",
+      stockPlaceholder: "e.g. 20",
+      stockHint:
+        "Optional. Leave empty if you don't count stock. Orders reduce it, and at 0 the product turns out of stock by itself.",
     },
     units: {
       kg: "kg",
@@ -86,6 +93,7 @@ const en = {
       saveFailed: "Couldn't save the product. Please try again.",
       deleteFailed: "Couldn't delete the product. Please try again.",
       toggleFailed: "Couldn't update stock. Please try again.",
+      stockInvalid: "Enter a whole number for stock, from 0 to 100000.",
     },
   },
   explore: {
@@ -169,6 +177,9 @@ const en = {
     switchConfirm: "Start new cart",
     keepCart: "Keep current cart",
     anotherShop: "another shop",
+    onlyLeft: "Only {n} available",
+    overStock:
+      "Some items are more than the shop has in stock. Lower the quantity to continue.",
   },
   checkout: {
     title: "Checkout",
@@ -214,6 +225,8 @@ const en = {
       unavailable:
         "Some items are no longer available. Please review your cart.",
       failed: "Couldn't place your order. Please try again.",
+      stock:
+        "Some items are more than the shop has in stock. Please update your cart.",
     },
   },
   orders: {
@@ -371,6 +384,54 @@ const en = {
       limit: "You're sending messages too fast. Please wait a few minutes.",
       unavailable: "The assistant isn't available right now.",
       login: "Please log in again to continue.",
+    },
+  },
+  hours: {
+    title: "Opening hours",
+    hint: "Set a weekly schedule so your shop opens and closes by itself.",
+    useSchedule: "Open and close automatically",
+    manualNote:
+      'Off: only the "Accepting orders" switch decides if your shop is open.',
+    open: "Open",
+    closedDay: "Closed",
+    from: "Opens",
+    to: "Closes",
+    applyAll: "Copy these times to all open days",
+    nextDay: "closes next day",
+    nextDayShort: "next day",
+    allDay: "24 hours",
+    today: "Today",
+    days: [
+      "Sunday",
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday",
+    ],
+    errors: {
+      noDays: "Choose at least one open day, or turn off the schedule.",
+    },
+  },
+  messages: {
+    title: "Messages",
+    emptyTitle: "No messages yet",
+    emptyBody: "Your conversations with shops and customers show up here.",
+    browse: "Find shops",
+    customer: "Customer",
+    customerTag: "Customer",
+    messageShop: "Message shop",
+    loginToMessage: "Log in to message",
+    back: "Back to messages",
+    placeholder: "Write a message...",
+    send: "Send",
+    startHint: "Say hello! Ask about a product, stock or delivery.",
+    viewShop: "View shop",
+    errors: {
+      start: "Couldn't open the chat. Please try again.",
+      send: "Couldn't send your message. Please try again.",
+      tooMany: "You're sending messages too fast. Please wait a moment.",
     },
   },
   shopForm: {
@@ -623,6 +684,9 @@ const bn: Dictionary = {
   products: {
     title: "পণ্য",
     count: "{n}টি পণ্য",
+    lowStock: "মাত্র {n}টি বাকি",
+    stockCount: "স্টক: {n}",
+    stockOut: "স্টক শেষ (পরিমাণ বাড়ান)",
     add: "পণ্য যোগ করুন",
     close: "বন্ধ করুন",
     searchPlaceholder: "পণ্য খুঁজুন",
@@ -657,6 +721,10 @@ const bn: Dictionary = {
       photoHint: "JPG, PNG বা WebP। আকার নিজে থেকেই ছোট হয়ে যাবে।",
       stockLabel: "অর্ডারের জন্য পাওয়া যাচ্ছে",
       save: "পণ্য সেভ করুন",
+      stock: "স্টকের পরিমাণ",
+      stockPlaceholder: "যেমন: ২০",
+      stockHint:
+        'ঐচ্ছিক। স্টক না গুনলে ফাঁকা রাখুন। অর্ডার এলে কমবে, ০ হলে নিজে থেকে "স্টক নেই" হবে।',
     },
     units: {
       kg: "কেজি",
@@ -691,6 +759,8 @@ const bn: Dictionary = {
       saveFailed: "পণ্য সেভ করা যায়নি। আবার চেষ্টা করুন।",
       deleteFailed: "পণ্য মোছা যায়নি। আবার চেষ্টা করুন।",
       toggleFailed: "স্টক আপডেট করা যায়নি। আবার চেষ্টা করুন।",
+      stockInvalid:
+        "স্টকের জন্য ০ থেকে ১,০০,০০০ এর মধ্যে একটা পূর্ণসংখ্যা দিন।",
     },
   },
   explore: {
@@ -774,6 +844,9 @@ const bn: Dictionary = {
     switchConfirm: "নতুন কার্ট শুরু করুন",
     keepCart: "বর্তমান কার্ট রাখুন",
     anotherShop: "আরেকটি দোকান",
+    onlyLeft: "মাত্র {n}টি পাওয়া যাচ্ছে",
+    overStock:
+      "কিছু পণ্যের পরিমাণ দোকানের স্টকের চেয়ে বেশি। চালিয়ে যেতে পরিমাণ কমান।",
   },
   checkout: {
     title: "চেকআউট",
@@ -818,6 +891,7 @@ const bn: Dictionary = {
       own: "নিজের দোকান থেকে অর্ডার করা যায় না।",
       unavailable: "কিছু পণ্য আর পাওয়া যাচ্ছে না। কার্ট দেখে নিন।",
       failed: "অর্ডার করা যায়নি। আবার চেষ্টা করুন।",
+      stock: "কিছু পণ্যের পরিমাণ দোকানের স্টকের চেয়ে বেশি। কার্ট আপডেট করুন।",
     },
   },
   orders: {
@@ -979,6 +1053,54 @@ const bn: Dictionary = {
       limit: "অনেক দ্রুত মেসেজ পাঠাচ্ছেন। কয়েক মিনিট অপেক্ষা করুন।",
       unavailable: "অ্যাসিস্ট্যান্ট এখন চালু নেই।",
       login: "চালিয়ে যেতে আবার লগইন করুন।",
+    },
+  },
+  hours: {
+    title: "খোলার সময়",
+    hint: "সাপ্তাহিক সময়সূচি দিলে দোকান নিজে থেকেই খুলবে ও বন্ধ হবে।",
+    useSchedule: "নিজে থেকে খোলা ও বন্ধ হবে",
+    manualNote:
+      'বন্ধ থাকলে শুধু "অর্ডার নেওয়া চালু" সুইচ ঠিক করে দোকান খোলা না বন্ধ।',
+    open: "খোলা",
+    closedDay: "বন্ধ",
+    from: "খোলে",
+    to: "বন্ধ হয়",
+    applyAll: "এই সময় সব খোলা দিনে বসান",
+    nextDay: "পরদিন বন্ধ হয়",
+    nextDayShort: "পরদিন",
+    allDay: "২৪ ঘণ্টা",
+    today: "আজ",
+    days: [
+      "রবিবার",
+      "সোমবার",
+      "মঙ্গলবার",
+      "বুধবার",
+      "বৃহস্পতিবার",
+      "শুক্রবার",
+      "শনিবার",
+    ],
+    errors: {
+      noDays: "অন্তত একটা খোলা দিন বেছে নিন, নয়তো সময়সূচি বন্ধ করুন।",
+    },
+  },
+  messages: {
+    title: "মেসেজ",
+    emptyTitle: "এখনো কোনো মেসেজ নেই",
+    emptyBody: "দোকান বা কাস্টমারের সাথে আপনার কথোপকথন এখানে দেখা যাবে।",
+    browse: "দোকান খুঁজুন",
+    customer: "কাস্টমার",
+    customerTag: "কাস্টমার",
+    messageShop: "দোকানে মেসেজ করুন",
+    loginToMessage: "মেসেজ করতে লগইন করুন",
+    back: "মেসেজে ফিরুন",
+    placeholder: "মেসেজ লিখুন...",
+    send: "পাঠান",
+    startHint: "শুরু করুন! পণ্য, স্টক বা ডেলিভারি নিয়ে জিজ্ঞেস করুন।",
+    viewShop: "দোকান দেখুন",
+    errors: {
+      start: "চ্যাট খোলা যায়নি। আবার চেষ্টা করুন।",
+      send: "মেসেজ পাঠানো যায়নি। আবার চেষ্টা করুন।",
+      tooMany: "অনেক দ্রুত মেসেজ পাঠাচ্ছেন। একটু অপেক্ষা করুন।",
     },
   },
   shopForm: {

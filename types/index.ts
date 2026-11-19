@@ -57,3 +57,33 @@ export type SavedAddress = {
   lng: number;
   is_default: boolean;
 };
+
+export type ConversationRow = {
+  id: string;
+  shop_id: string;
+  shop_name: string;
+  shop_image_url: string | null;
+  customer_name: string | null;
+  as_shop: boolean;
+  last_message_at: string;
+  last_message_preview: string | null;
+  unread: number;
+};
+
+export type ConversationHeader = {
+  id: string;
+  shop_id: string;
+  shop_name: string;
+  shop_image_url: string | null;
+  customer_id: string;
+  customer_name: string | null;
+  as_shop: boolean;
+};
+
+export type DirectMessage = {
+  id: string;
+  conversation_id: string;
+  sender_id: string;
+  body: string;
+  created_at: string;
+};

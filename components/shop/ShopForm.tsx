@@ -17,6 +17,13 @@ import { FormError, SubmitButton } from "@/components/auth/parts";
 import RadiusSlider from "@/components/shop/RadiusSlider";
 import type { LatLng } from "@/components/map/LocationPicker";
 import { compressImage } from "@/lib/utils/image";
+import HoursEditor from "@/components/shop/HoursEditor";
+import {
+  toDayStates,
+  toPayload,
+  type DayState,
+  type HourRow,
+} from "@/lib/utils/hours";
 
 const LocationPicker = dynamic(
   () => import("@/components/map/LocationPicker"),
@@ -40,6 +47,9 @@ export type ShopData = {
   isOpen: boolean;
   isApproved: boolean;
   reviewNote: string | null;
+  hoursEnabled: boolean;
+  hours: HourRow[];
+  isOpenNow: boolean;
 };
 
 const DEFAULT_RADIUS = 2000;
@@ -84,6 +94,12 @@ export default function ShopForm({ initial }: { initial: ShopData | null }) {
   const [description, setDescription] = useState(initial?.description ?? "");
   const [address, setAddress] = useState(initial?.address ?? "");
   const [isOpen, setIsOpen] = useState(initial?.isOpen ?? true);
+  const [hoursEnabled, setHoursEnabled] = useState(
+    initial?.hoursEnabled ?? false,
+  );
+  const [days, setDays] = useState<DayState[]>(() =>
+    toDayStates(initial?.hours ?? []),
+  );
   const [radius, setRadius] = useState(initial?.radiusM ?? DEFAULT_RADIUS);
   const [point, setPoint] = useState<LatLng | null>(
     initial ? { lat: initial.lat, lng: initial.lng } : null,
@@ -162,6 +178,11 @@ export default function ShopForm({ initial }: { initial: ShopData | null }) {
       setError(s.errors.locationRequired);
       return;
     }
+    const hoursPayload = toPayload(days);
+    if (hoursEnabled && hoursPayload.length === 0) {
+      setError(t.hours.errors.noDays);
+      return;
+    }
 
     setSaving(true);
     const supabase = createClient();
@@ -200,6 +221,8 @@ export default function ShopForm({ initial }: { initial: ShopData | null }) {
         p_description: description.trim() || undefined,
         p_address: address.trim() || undefined,
         p_image_url: imageUrl ?? undefined,
+        p_hours_enabled: hoursEnabled,
+        p_hours: hoursPayload,
       });
 
       if (saveError) {
@@ -463,6 +486,14 @@ export default function ShopForm({ initial }: { initial: ShopData | null }) {
                 </button>
               </div>
             </div>
+          </SectionCard>
+          <SectionCard step={step(4)} title={t.hours.title} hint={t.hours.hint}>
+            <HoursEditor
+              enabled={hoursEnabled}
+              onEnabled={setHoursEnabled}
+              days={days}
+              onChange={setDays}
+            />
           </SectionCard>
         </div>
       </div>

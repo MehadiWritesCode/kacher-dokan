@@ -57,3 +57,24 @@ export function formatDateTime(iso: string, locale: string): string {
     timeZone: "Asia/Dhaka",
   });
 }
+
+export function formatTimeOfDay(iso: string, locale: string): string {
+  return new Date(iso).toLocaleTimeString(numberLocale(locale), {
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: "Asia/Dhaka",
+  });
+}
+
+export function formatDay(iso: string, locale: string): string {
+  return new Date(iso).toLocaleDateString(numberLocale(locale), {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "Asia/Dhaka",
+  });
+}
+
+export function dayKey(iso: string): string {
+  return new Date(iso).toLocaleDateString("en-CA", { timeZone: "Asia/Dhaka" });
+}

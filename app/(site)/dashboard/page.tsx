@@ -76,6 +76,17 @@ export default async function DashboardPage() {
                   ? t.dash.statusRejected
                   : t.dash.statusPending}
             </span>
+            {shop.is_approved && (
+              <span
+                className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                  shop.is_open_now
+                    ? "bg-primary/10 text-primary"
+                    : "bg-foreground/10 text-muted"
+                }`}
+              >
+                {shop.is_open_now ? t.explore.open : t.explore.closed}
+              </span>
+            )}
           </div>
           <p className="text-sm text-muted">
             {t.dash.deliveryRange}: {radiusKm} {t.shopForm.km}

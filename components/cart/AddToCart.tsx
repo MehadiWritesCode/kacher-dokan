@@ -65,7 +65,7 @@ export default function AddToCart({ shop, product }: Props) {
         <QtyStepper
           fullWidth
           value={qty}
-          max={MAX_QTY}
+          max={Math.min(MAX_QTY, product.stock_qty ?? MAX_QTY)}
           decLabel={c.decrease}
           incLabel={c.increase}
           onChange={(next) => setQty(product.id, next)}

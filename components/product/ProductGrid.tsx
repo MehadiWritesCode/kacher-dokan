@@ -66,6 +66,18 @@ export default function ProductGrid({ products, hasAny, shop }: Props) {
                   {p.outOfStock}
                 </span>
               )}
+              {item.in_stock &&
+                item.stock_qty !== null &&
+                item.stock_qty <= 5 && (
+                  <span className="font-num absolute left-2 top-2 rounded-full bg-amber-500 px-2.5 py-0.5 text-xs font-semibold text-white">
+                    {p.lowStock.replace(
+                      "{n}",
+                      item.stock_qty.toLocaleString(
+                        locale === "bn" ? "bn-BD" : "en-US",
+                      ),
+                    )}
+                  </span>
+                )}
             </div>
 
             <div className="space-y-0.5 p-3 pb-2">

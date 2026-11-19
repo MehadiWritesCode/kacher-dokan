@@ -2,7 +2,13 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "@/types/database";
 
-const PROTECTED_PREFIXES = ["/dashboard", "/admin", "/orders", "/checkout"];
+const PROTECTED_PREFIXES = [
+  "/dashboard",
+  "/admin",
+  "/orders",
+  "/checkout",
+  "/messages",
+];
 const AUTH_PAGES = ["/login", "/signup"];
 
 export async function updateSession(request: NextRequest) {

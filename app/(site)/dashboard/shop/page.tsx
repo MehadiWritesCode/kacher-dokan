@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import ShopForm, { type ShopData } from "@/components/shop/ShopForm";
+import type { HourRow } from "@/lib/utils/hours";
 
 export default async function ShopSettingsPage() {
   const supabase = await createClient();
@@ -19,6 +20,9 @@ export default async function ShopSettingsPage() {
         isOpen: row.is_open,
         isApproved: row.is_approved,
         reviewNote: row.review_note ?? null,
+        hoursEnabled: row.hours_enabled,
+        hours: (row.hours ?? []) as unknown as HourRow[],
+        isOpenNow: row.is_open_now,
       }
     : null;
 

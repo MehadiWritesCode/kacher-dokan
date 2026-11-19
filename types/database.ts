@@ -82,6 +82,93 @@ export type Database = {
         }
         Relationships: []
       }
+      conversations: {
+        Row: {
+          created_at: string
+          customer_id: string
+          customer_unread: number
+          id: string
+          last_message_at: string
+          last_message_preview: string | null
+          shop_id: string
+          shop_unread: number
+        }
+        Insert: {
+          created_at?: string
+          customer_id: string
+          customer_unread?: number
+          id?: string
+          last_message_at?: string
+          last_message_preview?: string | null
+          shop_id: string
+          shop_unread?: number
+        }
+        Update: {
+          created_at?: string
+          customer_id?: string
+          customer_unread?: number
+          id?: string
+          last_message_at?: string
+          last_message_preview?: string | null
+          shop_id?: string
+          shop_unread?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conversations_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversations_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      messages: {
+        Row: {
+          body: string
+          conversation_id: string
+          created_at: string
+          id: string
+          sender_id: string
+        }
+        Insert: {
+          body: string
+          conversation_id: string
+          created_at?: string
+          id?: string
+          sender_id: string
+        }
+        Update: {
+          body?: string
+          conversation_id?: string
+          created_at?: string
+          id?: string
+          sender_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "messages_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "messages_sender_id_fkey"
+            columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       order_items: {
         Row: {
           id: string
@@ -195,6 +282,7 @@ export type Database = {
           name: string
           price: number
           shop_id: string
+          stock_qty: number | null
           unit: string
         }
         Insert: {
@@ -207,6 +295,7 @@ export type Database = {
           name: string
           price: number
           shop_id: string
+          stock_qty?: number | null
           unit?: string
         }
         Update: {
@@ -219,6 +308,7 @@ export type Database = {
           name?: string
           price?: number
           shop_id?: string
+          stock_qty?: number | null
           unit?: string
         }
         Relationships: [
@@ -255,12 +345,42 @@ export type Database = {
         }
         Relationships: []
       }
+      shop_hours: {
+        Row: {
+          close_time: string
+          open_time: string
+          shop_id: string
+          weekday: number
+        }
+        Insert: {
+          close_time: string
+          open_time: string
+          shop_id: string
+          weekday: number
+        }
+        Update: {
+          close_time?: string
+          open_time?: string
+          shop_id?: string
+          weekday?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_hours_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       shops: {
         Row: {
           address: string | null
           created_at: string
           delivery_radius_m: number
           description: string | null
+          hours_enabled: boolean
           id: string
           image_url: string | null
           is_approved: boolean
@@ -276,6 +396,7 @@ export type Database = {
           created_at?: string
           delivery_radius_m?: number
           description?: string | null
+          hours_enabled?: boolean
           id?: string
           image_url?: string | null
           is_approved?: boolean
@@ -291,6 +412,7 @@ export type Database = {
           created_at?: string
           delivery_radius_m?: number
           description?: string | null
+          hours_enabled?: boolean
           id?: string
           image_url?: string | null
           is_approved?: boolean
@@ -666,16 +788,31 @@ export type Database = {
         Returns: boolean
       }
       geomfromewkt: { Args: { "": string }; Returns: unknown }
+      get_conversation: {
+        Args: { p_id: string }
+        Returns: {
+          as_shop: boolean
+          customer_id: string
+          customer_name: string
+          id: string
+          shop_id: string
+          shop_image_url: string
+          shop_name: string
+        }[]
+      }
       get_my_shop: {
         Args: never
         Returns: {
           address: string
           delivery_radius_m: number
           description: string
+          hours: Json
+          hours_enabled: boolean
           id: string
           image_url: string
           is_approved: boolean
           is_open: boolean
+          is_open_now: boolean
           lat: number
           lng: number
           name: string
@@ -688,10 +825,13 @@ export type Database = {
           address: string
           delivery_radius_m: number
           description: string
+          hours: Json
+          hours_enabled: boolean
           id: string
           image_url: string
           is_approved: boolean
           is_open: boolean
+          is_owner: boolean
           lat: number
           lng: number
           name: string
@@ -700,6 +840,20 @@ export type Database = {
       gettransactionid: { Args: never; Returns: unknown }
       hook_block_disposable_email: { Args: { event: Json }; Returns: Json }
       is_admin: { Args: never; Returns: boolean }
+      list_conversations: {
+        Args: never
+        Returns: {
+          as_shop: boolean
+          customer_name: string
+          id: string
+          last_message_at: string
+          last_message_preview: string
+          shop_id: string
+          shop_image_url: string
+          shop_name: string
+          unread: number
+        }[]
+      }
       list_my_addresses: {
         Args: never
         Returns: {
@@ -712,6 +866,11 @@ export type Database = {
         }[]
       }
       longtransactionsenabled: { Args: never; Returns: boolean }
+      mark_conversation_read: {
+        Args: { p_conversation_id: string }
+        Returns: undefined
+      }
+      my_unread_count: { Args: never; Returns: number }
       nearby_shops: {
         Args: { user_lat: number; user_lng: number }
         Returns: {
@@ -791,6 +950,8 @@ export type Database = {
         Args: {
           p_address?: string
           p_description?: string
+          p_hours?: Json
+          p_hours_enabled?: boolean
           p_image_url?: string
           p_is_open: boolean
           p_lat: number
@@ -815,6 +976,22 @@ export type Database = {
           unit: string
         }[]
       }
+      send_message: {
+        Args: { p_body: string; p_conversation_id: string }
+        Returns: {
+          body: string
+          conversation_id: string
+          created_at: string
+          id: string
+          sender_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "messages"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       set_default_address: { Args: { p_id: string }; Returns: undefined }
       set_order_status: {
         Args: {
@@ -831,6 +1008,7 @@ export type Database = {
         Args: { p_approved: boolean; p_id: string; p_note?: string }
         Returns: undefined
       }
+      shop_is_open: { Args: { p_shop_id: string }; Returns: boolean }
       st_3dclosestpoint: {
         Args: { geom1: unknown; geom2: unknown }
         Returns: unknown
@@ -1412,6 +1590,7 @@ export type Database = {
         Args: { geom: unknown; move: number; wrap: number }
         Returns: unknown
       }
+      start_conversation: { Args: { p_shop_id: string }; Returns: string }
       unlockrows: { Args: { "": string }; Returns: number }
       updategeometrysrid: {
         Args: {

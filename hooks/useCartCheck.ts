@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import type { CartItem } from "@/lib/cart/store";
+import { MAX_QTY, type CartItem } from "@/lib/cart/store";
 import type { Tables } from "@/types/database";
 
 export type ShopSummary = {
@@ -22,6 +22,9 @@ export type CheckedLine = {
   price: number;
   available: boolean;
   priceChanged: boolean;
+  stock: number | null;
+  maxQty: number;
+  overStock: boolean;
 };
 
 type Fetched = {
@@ -100,29 +103,26 @@ export function useCartCheck(shopId: string | null, items: CartItem[]) {
       : null;
 
     return items.map((item) => {
-      if (!verified || !byId) {
-        return {
-          item,
-          name: item.name,
-          imageUrl: item.imageUrl,
-          unit: item.unit,
-          price: item.price,
-          available: true,
-          priceChanged: false,
-        };
-      }
+      const base = {
+        item,
+        name: item.name,
+        imageUrl: item.imageUrl,
+        unit: item.unit,
+        price: item.price,
+        priceChanged: false,
+        stock: null,
+        maxQty: MAX_QTY,
+        overStock: false,
+      };
+
+      if (!verified || !byId) return { ...base, available: true };
+
       const p = byId.get(item.productId);
       if (!p || !p.in_stock || verified.shop === null) {
-        return {
-          item,
-          name: item.name,
-          imageUrl: item.imageUrl,
-          unit: item.unit,
-          price: item.price,
-          available: false,
-          priceChanged: false,
-        };
+        return { ...base, available: false };
       }
+
+      const stock = p.stock_qty;
       return {
         item,
         name: p.name,
@@ -131,6 +131,9 @@ export function useCartCheck(shopId: string | null, items: CartItem[]) {
         price: p.price,
         available: true,
         priceChanged: p.price !== item.price,
+        stock,
+        maxQty: Math.min(MAX_QTY, stock ?? MAX_QTY),
+        overStock: stock !== null && item.qty > stock,
       };
     });
   }, [items, fetched]);
@@ -148,5 +151,6 @@ export function useCartCheck(shopId: string | null, items: CartItem[]) {
     lines,
     total,
     hasUnavailable: lines.some((l) => !l.available),
+    hasOverStock: lines.some((l) => l.available && l.overStock),
   };
 }

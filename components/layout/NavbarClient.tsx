@@ -14,6 +14,7 @@ import MobileMenu, { type MobileLink } from "@/components/ui/MobileMenu";
 import CartLink from "@/components/cart/CartLink";
 import PendingBadge from "@/components/order/PendingBadge";
 import CountBadge from "@/components/ui/CountBadge";
+import MessagesLink from "@/components/messages/MessagesLink";
 
 type Role = "customer" | "shopkeeper" | "admin";
 export type NavUser = {
@@ -34,6 +35,7 @@ export default function NavbarClient({ user }: { user: NavUser | null }) {
   const [userOpen, setUserOpen] = useState(false);
   const userRef = useRef<HTMLDivElement>(null);
   const showCart = !user || user.role === "customer";
+  const showMessages = user?.role === "customer" || user?.role === "shopkeeper";
 
   useEffect(() => {
     if (!userOpen) return;
@@ -138,6 +140,7 @@ export default function NavbarClient({ user }: { user: NavUser | null }) {
         </div>
 
         <div className="flex items-center gap-2">
+          {showMessages && <MessagesLink />}
           {showCart && <CartLink />}
           {/* MOBILE */}
           <div className="hidden items-center gap-3 md:flex">

@@ -79,7 +79,8 @@ export default function CartView() {
 
   const shop = check.shop;
   const closed = Boolean(shop && !shop.isOpen);
-  const blocked = check.hasUnavailable || check.shopMissing || closed;
+  const blocked =
+    check.hasUnavailable || check.shopMissing || closed || check.hasOverStock;
   const itemsLabel =
     count === 1 ? c.itemOne : c.items.replace("{n}", count.toLocaleString(nf));
 
@@ -171,12 +172,20 @@ export default function CartView() {
                       )}
                     </p>
                   )}
+                  {l.overStock && (
+                    <p className="font-num text-xs font-medium text-danger">
+                      {c.onlyLeft.replace(
+                        "{n}",
+                        (l.stock ?? 0).toLocaleString(nf),
+                      )}
+                    </p>
+                  )}
 
                   {l.available ? (
                     <div className="mt-2 flex items-center justify-between gap-3">
                       <QtyStepper
                         value={l.item.qty}
-                        max={MAX_QTY}
+                        max={l.maxQty}
                         decLabel={c.decrease}
                         incLabel={c.increase}
                         onChange={(next) => setQty(l.item.productId, next)}
@@ -222,7 +231,7 @@ export default function CartView() {
             {check.failed && <Notice tone="warn">{c.checkFailed}</Notice>}
             {check.shopMissing && <Notice tone="warn">{c.shopGone}</Notice>}
             {closed && <Notice tone="warn">{c.shopClosed}</Notice>}
-
+            {check.hasOverStock && <Notice tone="warn">{c.overStock}</Notice>}
             {check.hasUnavailable && !check.shopMissing && (
               <Notice tone="warn">
                 <button

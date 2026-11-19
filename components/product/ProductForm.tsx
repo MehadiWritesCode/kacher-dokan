@@ -39,6 +39,11 @@ export default function ProductForm({
 
   const [name, setName] = useState(product?.name ?? "");
   const [price, setPrice] = useState(product ? String(product.price) : "");
+  const [stock, setStock] = useState(
+    product?.stock_qty != null ? String(product.stock_qty) : "",
+  );
+  const stockZero = stock.trim() !== "" && parseAmount(stock) === 0;
+
   const [unit, setUnit] = useState<string>(product?.unit ?? "piece");
   const [category, setCategory] = useState(product?.category ?? "");
   const [description, setDescription] = useState(product?.description ?? "");
@@ -92,6 +97,19 @@ export default function ProductForm({
       setError(e.priceInvalid);
       return;
     }
+    let stockQty: number | null = null;
+    if (stock.trim() !== "") {
+      const parsedStock = parseAmount(stock);
+      if (
+        parsedStock === null ||
+        !Number.isInteger(parsedStock) ||
+        parsedStock > 100000
+      ) {
+        setError(e.stockInvalid);
+        return;
+      }
+      stockQty = parsedStock;
+    }
 
     setSaving(true);
     const supabase = createClient();
@@ -127,7 +145,8 @@ export default function ProductForm({
         category: category || null,
         description: description.trim() || null,
         image_url: imageUrl,
-        in_stock: inStock,
+        stock_qty: stockQty,
+        in_stock: stockQty === 0 ? false : inStock,
       };
 
       const res = product
@@ -168,13 +187,13 @@ export default function ProductForm({
 
       <div className="grid grid-cols-2 gap-3">
         <Field
-          label={f.price}
-          required
-          inputMode="decimal"
+          label={f.stock}
+          hint={f.stockHint}
+          inputMode="numeric"
           autoComplete="off"
-          placeholder={f.pricePlaceholder}
-          value={price}
-          onChange={(ev) => setPrice(ev.target.value)}
+          placeholder={f.stockPlaceholder}
+          value={stock}
+          onChange={(ev) => setStock(ev.target.value)}
         />
         <div className="space-y-1.5">
           <label htmlFor={unitId} className="block text-sm font-medium">
@@ -274,7 +293,12 @@ export default function ProductForm({
 
       <div className="flex items-center justify-between gap-4 border-t border-border pt-4">
         <span className="text-sm font-medium">{f.stockLabel}</span>
-        <Switch checked={inStock} onChange={setInStock} label={f.stockLabel} />
+        <Switch
+          checked={inStock && !stockZero}
+          onChange={setInStock}
+          label={f.stockLabel}
+          disabled={stockZero}
+        />
       </div>
 
       <FormError message={error} />

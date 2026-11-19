@@ -58,6 +58,26 @@ export default function ProductCard({
             {formatPrice(product.price, locale)}{" "}
             <span className="text-sm font-medium text-muted">/ {unit}</span>
           </p>
+          {product.stock_qty !== null && (
+            <p
+              className={`font-num text-xs font-medium ${
+                product.stock_qty === 0
+                  ? "text-danger"
+                  : product.stock_qty <= 5
+                    ? "text-amber-700 dark:text-amber-400"
+                    : "text-muted"
+              }`}
+            >
+              {product.stock_qty === 0
+                ? p.stockOut
+                : p.stockCount.replace(
+                    "{n}",
+                    product.stock_qty.toLocaleString(
+                      locale === "bn" ? "bn-BD" : "en-US",
+                    ),
+                  )}
+            </p>
+          )}
           {category && (
             <span className="mt-1 inline-block rounded-full bg-foreground/5 px-2.5 py-0.5 text-xs font-medium text-muted">
               {category}
@@ -72,6 +92,7 @@ export default function ProductCard({
             checked={product.in_stock}
             onChange={onToggleStock}
             label={product.in_stock ? p.inStock : p.outOfStock}
+            disabled={product.stock_qty === 0}
           />
           <span
             className={`text-sm font-medium ${

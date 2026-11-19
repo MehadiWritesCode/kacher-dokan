@@ -10,6 +10,8 @@ import { formatKm } from "@/lib/utils/format";
 import ShopInfo from "@/components/shop/ShopInfo";
 import ShopLayout from "@/components/shop/ShopLayout";
 import CartBar from "@/components/cart/CartBar";
+import MessageShopButton from "@/components/messages/MessageShopButton";
+import { dhakaWeekday, type HourRow } from "@/lib/utils/hours";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -39,6 +41,9 @@ export default async function ShopPage({ params }: Props) {
   const sp = t.shopPage;
 
   const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   const { data: products } = await supabase
     .from("products")
     .select("*")
@@ -94,6 +99,16 @@ export default async function ShopPage({ params }: Props) {
               deliveryRange: sp.deliveryRange,
               radiusText,
             }}
+            hours={{
+              enabled: shop.hours_enabled,
+              rows: (shop.hours ?? []) as unknown as HourRow[],
+              todayDow: dhakaWeekday(),
+            }}
+            footer={
+              shop.is_owner ? null : (
+                <MessageShopButton shopId={shop.id} loggedIn={Boolean(user)} />
+              )
+            }
           />
         }
       />

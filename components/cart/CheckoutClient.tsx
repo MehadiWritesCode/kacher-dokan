@@ -122,7 +122,12 @@ export default function CheckoutClient({
     distanceM(point, { lat: shop.lat, lng: shop.lng }) > shop.radiusM,
   );
   const blocked =
-    !point || check.hasUnavailable || check.shopMissing || closed || outOfRange;
+    !point ||
+    check.hasUnavailable ||
+    check.hasOverStock ||
+    check.shopMissing ||
+    closed ||
+    outOfRange;
 
   function messageFor(raw: string): string {
     const m = raw.toLowerCase();
@@ -133,6 +138,8 @@ export default function CheckoutClient({
     if (m.includes("not available for this location")) {
       return k.addr.outOfShopRange;
     }
+    if (m.includes("insufficient stock")) return k.errors.stock;
+    if (m.includes("shop is closed")) return c.shopClosed;
     if (m.includes("product unavailable")) return k.errors.unavailable;
     return k.errors.failed;
   }
@@ -355,6 +362,14 @@ export default function CheckoutClient({
             {!point && <Block tone="info">{k.noLocationBody}</Block>}
             {check.shopMissing && <Block>{c.shopGone}</Block>}
             {closed && <Block>{c.shopClosed}</Block>}
+            {check.hasOverStock && (
+              <Block>
+                <p>{c.overStock}</p>
+                <Link href="/cart" className="font-semibold underline">
+                  {k.backToCart}
+                </Link>
+              </Block>
+            )}
             {outOfRange && <Block>{k.addr.outOfShopRange}</Block>}
             {check.hasUnavailable && !check.shopMissing && (
               <Block>

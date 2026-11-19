@@ -1,6 +1,8 @@
 import Image from "next/image";
 import { MapPin, Store, Truck } from "lucide-react";
 import DeliveryStatus from "@/components/shop/DeliveryStatus";
+import ShopHours from "@/components/shop/ShopHours";
+import type { HourRow } from "@/lib/utils/hours";
 
 export type ShopInfoData = {
   name: string;
@@ -21,13 +23,14 @@ type Labels = {
   radiusText: string;
 };
 
-export default function ShopInfo({
-  shop,
-  labels,
-}: {
+type Props = {
   shop: ShopInfoData;
   labels: Labels;
-}) {
+  hours: { enabled: boolean; rows: HourRow[]; todayDow: number };
+  footer?: React.ReactNode;
+};
+
+export default function ShopInfo({ shop, labels, hours, footer }: Props) {
   return (
     <div className="space-y-4">
       <div className="flex items-start gap-3 lg:flex-col lg:gap-4">
@@ -90,9 +93,17 @@ export default function ShopInfo({
         </div>
       </dl>
 
+      <ShopHours
+        enabled={hours.enabled}
+        rows={hours.rows}
+        todayDow={hours.todayDow}
+      />
+
       <div className="border-t border-border pt-3">
         <DeliveryStatus lat={shop.lat} lng={shop.lng} radiusM={shop.radiusM} />
       </div>
+
+      {footer}
     </div>
   );
 }
