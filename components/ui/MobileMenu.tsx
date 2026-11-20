@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
-import { ArrowRight, LogIn, LogOut, Menu, X } from "lucide-react";
+import { ArrowRight, LogIn, LogOut, Menu, X, User } from "lucide-react";
 import Avatar from "@/components/ui/Avatar";
 
 export type MobileLink = {
@@ -25,6 +25,7 @@ type Props = {
   loginLabel: string;
   signupLabel: string;
   logoutLabel: string;
+  profileLabel: string;
   menuLabel: string;
   closeLabel: string;
   languageLabel: string;
@@ -40,6 +41,7 @@ export default function MobileMenu({
   loginLabel,
   signupLabel,
   logoutLabel,
+  profileLabel,
   menuLabel,
   closeLabel,
   languageLabel,
@@ -140,6 +142,14 @@ export default function MobileMenu({
                         </p>
                       </div>
                     </div>
+                    <Link
+                      href="/profile"
+                      onClick={close}
+                      className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 py-3 text-sm font-semibold text-foreground transition hover:border-primary hover:text-primary"
+                    >
+                      <User className="size-4" aria-hidden />
+                      {profileLabel}
+                    </Link>
                     <button
                       type="button"
                       onClick={() => {

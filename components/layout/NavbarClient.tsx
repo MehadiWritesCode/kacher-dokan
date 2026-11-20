@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ArrowRight, ChevronDown, LogIn, LogOut } from "lucide-react";
+import { ArrowRight, ChevronDown, LogIn, LogOut, User } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useLocale } from "@/components/providers/LocaleProvider";
 import Avatar from "@/components/ui/Avatar";
@@ -204,6 +204,15 @@ export default function NavbarClient({ user }: { user: NavUser | null }) {
                         </span>
                       </div>
                     </div>
+                    <Link
+                      href="/profile"
+                      role="menuitem"
+                      onClick={() => setUserOpen(false)}
+                      className="flex w-full items-center gap-2 px-4 py-3 text-sm transition hover:bg-foreground/5"
+                    >
+                      <User className="size-4" aria-hidden />
+                      {t.nav.profile}
+                    </Link>
                     <button
                       type="button"
                       role="menuitem"
@@ -257,6 +266,7 @@ export default function NavbarClient({ user }: { user: NavUser | null }) {
             loginLabel={t.nav.login}
             signupLabel={t.nav.signup}
             logoutLabel={t.nav.logout}
+            profileLabel={t.nav.profile}
             menuLabel={t.nav.openMenu}
             closeLabel={t.nav.closeMenu}
             languageLabel={t.nav.language}

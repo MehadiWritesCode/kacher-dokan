@@ -8,6 +8,7 @@ const PROTECTED_PREFIXES = [
   "/orders",
   "/checkout",
   "/messages",
+  "/profile",
 ];
 const AUTH_PAGES = ["/login", "/signup"];
 
