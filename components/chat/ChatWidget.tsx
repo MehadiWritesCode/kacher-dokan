@@ -49,6 +49,8 @@ export default function ChatWidget({ userId }: { userId: string | null }) {
   const [error, setError] = useState("");
   const [locating, setLocating] = useState(false);
   const [confirm, setConfirm] = useState<Confirm>(null);
+  // Set only while the mobile keyboard is open: the visible area above it
+  const [kb, setKb] = useState<{ top: number; height: number } | null>(null);
 
   const endRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -71,6 +73,55 @@ export default function ChatWidget({ userId }: { userId: string | null }) {
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  // Mobile keyboard: fit the sheet to the visible area so the header
+  // never slides off the top of the screen
+  useEffect(() => {
+    if (!open) {
+      setKb(null);
+      return;
+    }
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const small = window.matchMedia("(max-width: 639px)");
+
+    const update = () => {
+      const keyboardOpen =
+        small.matches && window.innerHeight - vv.height > 120;
+      if (!keyboardOpen) {
+        setKb(null);
+        return;
+      }
+      const next = {
+        top: Math.round(vv.offsetTop),
+        height: Math.round(vv.height),
+      };
+      setKb((prev) =>
+        prev && prev.top === next.top && prev.height === next.height
+          ? prev
+          : next,
+      );
+      endRef.current?.scrollIntoView({ block: "end" });
+    };
+
+    update();
+    vv.addEventListener("resize", update);
+    vv.addEventListener("scroll", update);
+    return () => {
+      vv.removeEventListener("resize", update);
+      vv.removeEventListener("scroll", update);
+    };
+  }, [open]);
+
+  // Stop the page behind the sheet from scrolling on mobile
+  useEffect(() => {
+    if (!open || !window.matchMedia("(max-width: 639px)").matches) return;
+    const prev = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = "hidden";
+    return () => {
+      document.documentElement.style.overflow = prev;
+    };
   }, [open]);
 
   useEffect(() => {
@@ -274,6 +325,9 @@ export default function ChatWidget({ userId }: { userId: string | null }) {
         <div
           role="dialog"
           aria-label={c.title}
+          style={
+            kb ? { top: kb.top, height: kb.height, bottom: "auto" } : undefined
+          }
           className="fixed inset-x-0 bottom-0 z-[60] flex h-[min(85dvh,40rem)] flex-col overflow-hidden rounded-t-2xl border border-border bg-background shadow-2xl sm:inset-x-auto sm:bottom-5 sm:right-5 sm:h-[34rem] sm:w-[24rem] sm:rounded-2xl"
         >
           <header className="flex items-center gap-2 border-b border-border bg-card px-3 py-3">
@@ -500,7 +554,9 @@ export default function ChatWidget({ userId }: { userId: string | null }) {
                   e.preventDefault();
                   void send(input);
                 }}
-                className="border-t border-border bg-card px-3 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-3"
+                className={`border-t border-border bg-card px-3 pt-3 ${
+                  kb ? "pb-2" : "pb-[calc(0.5rem+env(safe-area-inset-bottom))]"
+                }`}
               >
                 <div className="flex items-center gap-2">
                   <input
