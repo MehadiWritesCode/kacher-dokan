@@ -9,9 +9,11 @@ import {
   parseStore,
   readRaw,
   selectChat,
+  setCartStatus,
   startNewChat,
   type NewMsg,
 } from "@/lib/chat/history";
+import type { CartResultStatus } from "@/types";
 
 function subscribe(onChange: () => void) {
   window.addEventListener("storage", onChange);
@@ -34,6 +36,17 @@ export function useAiChats(userId: string | null) {
   const append = useCallback(
     (chatId: string | null, msgs: NewMsg[]) =>
       userId ? appendMessages(userId, chatId, msgs) : null,
+    [userId],
+  );
+  const patchCart = useCallback(
+    (
+      chatId: string,
+      messageId: number,
+      productId: string,
+      status: CartResultStatus,
+    ) => {
+      if (userId) setCartStatus(userId, chatId, messageId, productId, status);
+    },
     [userId],
   );
   const select = useCallback(
@@ -60,6 +73,7 @@ export function useAiChats(userId: string | null) {
     activeId: activeChat ? activeChat.id : null,
     activeChat,
     append,
+    patchCart,
     select,
     startNew,
     remove,

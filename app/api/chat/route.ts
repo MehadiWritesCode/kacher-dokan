@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { systemPrompt } from "@/lib/chat/prompt";
 import { TOOLS, runTool, type Point } from "@/lib/chat/tools";
+import type { CartAction } from "@/types";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -151,6 +152,11 @@ export async function POST(request: NextRequest) {
     ),
   ];
 
+  // Validated cart additions; the browser applies them to the local cart
+  const actions: CartAction[] = [];
+  const addedText =
+    parsed.locale === "bn" ? "কার্টে যোগ করা হয়েছে।" : "Added to your cart.";
+
   try {
     for (let step = 0; step < MAX_STEPS; step++) {
       const response = await callGroq(messages);
@@ -161,8 +167,8 @@ export async function POST(request: NextRequest) {
 
       if (toolCalls.length === 0) {
         const reply = (choice.message.content ?? "").trim();
-        if (!reply) break;
-        return NextResponse.json({ reply });
+        if (!reply && actions.length === 0) break;
+        return NextResponse.json({ reply: reply || addedText, actions });
       }
 
       messages.push({
@@ -182,12 +188,18 @@ export async function POST(request: NextRequest) {
                 call.function.name,
                 safeArgs(call.function.arguments),
                 parsed.location,
+                actions,
               ),
             ),
           }),
         ),
       );
       messages.push(...results);
+    }
+
+    // Steps ran out after items were already validated: still deliver them
+    if (actions.length > 0) {
+      return NextResponse.json({ reply: addedText, actions });
     }
   } catch (err) {
     if (err instanceof RateLimitedError) {

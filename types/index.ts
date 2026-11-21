@@ -87,3 +87,23 @@ export type DirectMessage = {
   body: string;
   created_at: string;
 };
+
+export type CartAction = {
+  productId: string;
+  shopId: string;
+  shopName: string;
+  name: string;
+  price: number;
+  unit: string;
+  imageUrl: string | null;
+  qty: number;
+};
+
+export type CartResultStatus =
+  | "added"
+  | "undone"
+  | "conflict"
+  | "kept"
+  | "limit";
+
+export type CartResult = CartAction & { status: CartResultStatus };

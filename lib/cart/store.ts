@@ -149,3 +149,8 @@ export function removeItem(productId: string) {
 export function clearCart() {
   write(EMPTY_CART);
 }
+
+export function removeQty(productId: string, qty: number) {
+  const line = current().items.find((i) => i.productId === productId);
+  if (line) setQty(productId, line.qty - qty);
+}

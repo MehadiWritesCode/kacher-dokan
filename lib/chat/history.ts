@@ -1,9 +1,16 @@
+import type { CartResult, CartResultStatus } from "@/types";
+
 export type ChatMsg = {
   id: number;
   role: "user" | "assistant";
   content: string;
+  cart?: CartResult[];
 };
-export type NewMsg = { role: "user" | "assistant"; content: string };
+export type NewMsg = {
+  role: "user" | "assistant";
+  content: string;
+  cart?: CartResult[];
+};
 export type Chat = {
   id: string;
   title: string;
@@ -12,13 +19,20 @@ export type Chat = {
 };
 export type ChatStore = { chats: Chat[]; activeId: string | null };
 
-export const AI_CHATS_EVENT = "kacher-dokan:ai-chats-change";
+export const AI_CHATS_EVENT = "parar-dokan:ai-chats-change";
 
 const MAX_CHATS = 30;
 const MAX_MSGS = 40;
 const EMPTY: ChatStore = { chats: [], activeId: null };
+const STATUSES: CartResultStatus[] = [
+  "added",
+  "undone",
+  "conflict",
+  "kept",
+  "limit",
+];
 
-const storageKey = (userId: string) => `kacher-dokan:ai-chats:${userId}`;
+const storageKey = (userId: string) => `parar-dokan:ai-chats:${userId}`;
 const memory = new Map<string, string>();
 
 export function readRaw(userId: string): string | null {
@@ -29,6 +43,40 @@ export function readRaw(userId: string): string | null {
     // Storage unavailable, fall back to memory
   }
   return memory.get(userId) ?? null;
+}
+
+function cleanCart(value: unknown): CartResult[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+
+  const out: CartResult[] = [];
+  for (const v of value.slice(0, 5)) {
+    if (typeof v !== "object" || v === null) continue;
+    const r = v as Record<string, unknown>;
+    if (
+      typeof r.productId !== "string" ||
+      typeof r.shopId !== "string" ||
+      typeof r.shopName !== "string" ||
+      typeof r.name !== "string" ||
+      typeof r.price !== "number" ||
+      typeof r.unit !== "string" ||
+      typeof r.qty !== "number" ||
+      !STATUSES.includes(r.status as CartResultStatus)
+    ) {
+      continue;
+    }
+    out.push({
+      productId: r.productId,
+      shopId: r.shopId,
+      shopName: r.shopName,
+      name: r.name,
+      price: r.price,
+      unit: r.unit,
+      imageUrl: typeof r.imageUrl === "string" ? r.imageUrl : null,
+      qty: r.qty,
+      status: r.status as CartResultStatus,
+    });
+  }
+  return out.length > 0 ? out : undefined;
 }
 
 export function parseStore(raw: string | null): ChatStore {
@@ -47,13 +95,19 @@ export function parseStore(raw: string | null): ChatStore {
       ) {
         continue;
       }
-      const messages = c.messages
+      const messages: ChatMsg[] = c.messages
         .filter(
           (m) =>
             typeof m?.id === "number" &&
             (m.role === "user" || m.role === "assistant") &&
             typeof m.content === "string",
         )
+        .map((m) => ({
+          id: m.id,
+          role: m.role,
+          content: m.content,
+          cart: cleanCart(m.cart),
+        }))
         .slice(-MAX_MSGS);
       chats.push({
         id: c.id,
@@ -125,6 +179,7 @@ export function appendMessages(
     id: nextId++,
     role: m.role,
     content: m.content.slice(0, 4000),
+    cart: m.cart,
   }));
 
   const updated: Chat = {
@@ -141,6 +196,37 @@ export function appendMessages(
     activeId: updated.id,
   });
   return updated.id;
+}
+
+// Updates one cart card (undo, keep cart, start new cart) without touching order
+export function setCartStatus(
+  userId: string,
+  chatId: string,
+  messageId: number,
+  productId: string,
+  status: CartResultStatus,
+) {
+  const store = load(userId);
+  save(userId, {
+    ...store,
+    chats: store.chats.map((c) =>
+      c.id !== chatId
+        ? c
+        : {
+            ...c,
+            messages: c.messages.map((m) =>
+              m.id !== messageId || !m.cart
+                ? m
+                : {
+                    ...m,
+                    cart: m.cart.map((r) =>
+                      r.productId === productId ? { ...r, status } : r,
+                    ),
+                  },
+            ),
+          },
+    ),
+  });
 }
 
 export function selectChat(userId: string, id: string) {

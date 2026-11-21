@@ -385,6 +385,12 @@ const en = {
       unavailable: "The assistant isn't available right now.",
       login: "Please log in again to continue.",
     },
+    cart: {
+      added: "Added {qty} × {name} to your cart",
+      undo: "Undo",
+      undone: "Removed from your cart",
+      kept: "Kept your current cart",
+    },
     history: "Chat history",
     historyEmpty: "No saved chats yet. Your conversations appear here.",
     backToChat: "Back to chat",
@@ -1107,6 +1113,12 @@ const bn: Dictionary = {
       "কাছে দুধ আছে কি?",
       "এখন কোন দোকান খোলা?",
     ],
+    cart: {
+      added: "{qty} × {name} কার্টে যোগ হয়েছে",
+      undo: "ফিরিয়ে নিন",
+      undone: "কার্ট থেকে সরানো হয়েছে",
+      kept: "আপনার বর্তমান কার্ট রাখা হয়েছে",
+    },
     locationBanner:
       "লোকেশন চালু করুন, তাহলে আপনার ঠিকানায় ডেলিভারি দেয় এমন দোকান খুঁজে দিতে পারব।",
     shareLocation: "আমার লোকেশন ব্যবহার করুন",

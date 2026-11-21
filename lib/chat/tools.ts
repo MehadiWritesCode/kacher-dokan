@@ -1,5 +1,11 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/database";
+import {
+  ADD_TO_CART_DESCRIPTION,
+  ADD_TO_CART_PARAMETERS,
+  executeAddToCart,
+} from "@/lib/chat/cartTool";
+import type { CartAction } from "@/types";
 
 export type Point = { lat: number; lng: number };
 
@@ -19,7 +25,7 @@ export const TOOLS: ChatTool[] = [
     function: {
       name: "search_products",
       description:
-        "Search products by name across approved shops. Returns matching products with price, unit, stock, the shop, and whether that shop delivers to the user's location. The query may be Bengali or English; try both if nothing is found.",
+        "Search products by name across approved shops. Returns matching products with product_id, price, unit, stock, the shop, and whether that shop delivers to the user's location. The query may be Bengali or English; try both if nothing is found.",
       parameters: {
         type: "object",
         properties: {
@@ -46,7 +52,7 @@ export const TOOLS: ChatTool[] = [
     function: {
       name: "list_shop_products",
       description:
-        "List what one shop sells (up to 30 products). Use a shop_id from earlier tool results.",
+        "List what one shop sells (up to 30 products, each with a product_id). Use a shop_id from earlier tool results.",
       parameters: {
         type: "object",
         properties: {
@@ -54,6 +60,14 @@ export const TOOLS: ChatTool[] = [
         },
         required: ["shop_id"],
       },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "add_to_cart",
+      description: ADD_TO_CART_DESCRIPTION,
+      parameters: ADD_TO_CART_PARAMETERS,
     },
   },
 ];
@@ -67,6 +81,7 @@ export async function runTool(
   name: string,
   input: unknown,
   location: Point | null,
+  actions: CartAction[],
 ): Promise<unknown> {
   const args = (input && typeof input === "object" ? input : {}) as Record<
     string,
@@ -89,6 +104,7 @@ export async function runTool(
       return {
         location_used: Boolean(location),
         results: (data ?? []).map((r) => ({
+          product_id: r.product_id,
           product: r.product_name,
           price_taka: r.price,
           unit: r.unit,
@@ -127,7 +143,7 @@ export async function runTool(
 
       const { data, error } = await supabase
         .from("products")
-        .select("name, price, unit, in_stock, category")
+        .select("id, name, price, unit, in_stock, category")
         .eq("shop_id", shopId)
         .order("in_stock", { ascending: false })
         .order("name")
@@ -136,6 +152,7 @@ export async function runTool(
 
       return {
         products: (data ?? []).map((p) => ({
+          product_id: p.id,
           product: p.name,
           price_taka: p.price,
           unit: p.unit,
@@ -144,6 +161,9 @@ export async function runTool(
         })),
       };
     }
+
+    case "add_to_cart":
+      return executeAddToCart(supabase, args, location, actions);
 
     default:
       return { error: "unknown_tool" };

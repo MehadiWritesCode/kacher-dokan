@@ -16,9 +16,11 @@ import {
 } from "lucide-react";
 import { useLocale } from "@/components/providers/LocaleProvider";
 import Modal from "@/components/ui/Modal";
+import CartResults from "@/components/chat/CartResults";
 import RichText from "@/components/chat/RichText";
 import { useAiChats } from "@/hooks/useAiChats";
 import { useSavedLocation } from "@/hooks/useSavedLocation";
+import { applyCartActions } from "@/lib/chat/apply";
 import { formatDateTime } from "@/lib/utils/format";
 import { saveLocation } from "@/lib/utils/location";
 
@@ -36,6 +38,7 @@ export default function ChatWidget({ userId }: { userId: string | null }) {
     activeId,
     activeChat,
     append,
+    patchCart,
     select,
     startNew,
     remove,
@@ -49,8 +52,12 @@ export default function ChatWidget({ userId }: { userId: string | null }) {
   const [error, setError] = useState("");
   const [locating, setLocating] = useState(false);
   const [confirm, setConfirm] = useState<Confirm>(null);
-  // Set only while the mobile keyboard is open: the visible area above it
-  const [kb, setKb] = useState<{ top: number; height: number } | null>(null);
+  // Raw keyboard state: the visible area above the mobile keyboard
+  const [kbRaw, setKbRaw] = useState<{ top: number; height: number } | null>(
+    null,
+  );
+  // Derived: when the chat is closed the keyboard state is meaningless
+  const kb = open ? kbRaw : null;
 
   const endRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -78,10 +85,7 @@ export default function ChatWidget({ userId }: { userId: string | null }) {
   // Mobile keyboard: fit the sheet to the visible area so the header
   // never slides off the top of the screen
   useEffect(() => {
-    if (!open) {
-      setKb(null);
-      return;
-    }
+    if (!open) return;
     const vv = window.visualViewport;
     if (!vv) return;
     const small = window.matchMedia("(max-width: 639px)");
@@ -90,14 +94,14 @@ export default function ChatWidget({ userId }: { userId: string | null }) {
       const keyboardOpen =
         small.matches && window.innerHeight - vv.height > 120;
       if (!keyboardOpen) {
-        setKb(null);
+        setKbRaw(null);
         return;
       }
       const next = {
         top: Math.round(vv.offsetTop),
         height: Math.round(vv.height),
       };
-      setKb((prev) =>
+      setKbRaw((prev) =>
         prev && prev.top === next.top && prev.height === next.height
           ? prev
           : next,
@@ -105,12 +109,15 @@ export default function ChatWidget({ userId }: { userId: string | null }) {
       endRef.current?.scrollIntoView({ block: "end" });
     };
 
-    update();
+    // Initial measurement, deferred so setState isn't called synchronously
+    const raf = requestAnimationFrame(update);
     vv.addEventListener("resize", update);
     vv.addEventListener("scroll", update);
     return () => {
+      cancelAnimationFrame(raf);
       vv.removeEventListener("resize", update);
       vv.removeEventListener("scroll", update);
+      setKbRaw(null);
     };
   }, [open]);
 
@@ -166,6 +173,7 @@ export default function ChatWidget({ userId }: { userId: string | null }) {
       });
       const data = (await res.json().catch(() => null)) as {
         reply?: string;
+        actions?: unknown;
       } | null;
 
       if (!res.ok || !data?.reply) {
@@ -180,8 +188,18 @@ export default function ChatWidget({ userId }: { userId: string | null }) {
         );
         return;
       }
+
+      // The server only validates; this puts the items into the local cart
+      const cart = applyCartActions(data.actions);
+
       // Goes to the chat that asked, even if the user switched meanwhile
-      append(chatId, [{ role: "assistant", content: data.reply }]);
+      append(chatId, [
+        {
+          role: "assistant",
+          content: data.reply,
+          cart: cart.length > 0 ? cart : undefined,
+        },
+      ]);
     } catch {
       setError(c.errors.generic);
     } finally {
@@ -522,11 +540,22 @@ export default function ChatWidget({ userId }: { userId: string | null }) {
                       {m.content}
                     </div>
                   ) : (
-                    <div
-                      key={m.id}
-                      className="max-w-[88%] whitespace-pre-wrap break-words rounded-2xl rounded-tl-sm bg-card px-3.5 py-2.5 text-sm"
-                    >
-                      <RichText text={m.content} onLink={closeOnSmallScreens} />
+                    <div key={m.id} className="max-w-[88%] space-y-2">
+                      <div className="whitespace-pre-wrap break-words rounded-2xl rounded-tl-sm bg-card px-3.5 py-2.5 text-sm">
+                        <RichText
+                          text={m.content}
+                          onLink={closeOnSmallScreens}
+                        />
+                      </div>
+                      {m.cart && activeId && (
+                        <CartResults
+                          results={m.cart}
+                          onStatus={(productId, status) =>
+                            patchCart(activeId, m.id, productId, status)
+                          }
+                          onNavigate={closeOnSmallScreens}
+                        />
+                      )}
                     </div>
                   ),
                 )}
