@@ -9,6 +9,11 @@ import type { CartAction } from "@/types";
 
 export type Point = { lat: number; lng: number };
 
+// Collected while the tools run: validated cart actions and products shown
+export type ToolContext = { actions: CartAction[]; shown: Set<string> };
+
+export const MAX_SHOWN = 15;
+
 // OpenAI-compatible tool format (used by Groq)
 export type ChatTool = {
   type: "function";
@@ -25,13 +30,13 @@ export const TOOLS: ChatTool[] = [
     function: {
       name: "search_products",
       description:
-        "Search products by name across approved shops. Returns matching products with product_id, price, unit, stock, the shop, and whether that shop delivers to the user's location. The query may be Bengali or English; try both if nothing is found.",
+        "Search products by keyword across approved shops. Send ONLY the product keywords exactly as the user typed them (keep the spelling and script; names are often Banglish like 'miniket chal'). Any matching word counts. If nothing matches, the result contains a small 'catalog' of available products: pick the item that matches in meaning or spelling (for example Bengali script vs Banglish). Each result has a product_id, price, unit, stock, the shop, and whether it delivers to the user.",
       parameters: {
         type: "object",
         properties: {
           query: {
             type: "string",
-            description: "Product name or keyword, for example rice or চাল",
+            description: "Product keywords only, for example miniket or চাল",
           },
         },
         required: ["query"],
@@ -76,12 +81,37 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const km = (m: number | null) =>
   m === null ? null : Math.round((m / 1000) * 10) / 10;
 
+type Row =
+  Database["public"]["Functions"]["search_products"]["Returns"][number];
+
+function mapRow(r: Row) {
+  return {
+    product_id: r.product_id,
+    product: r.product_name,
+    price_taka: r.price,
+    unit: r.unit,
+    in_stock: r.in_stock,
+    shop_id: r.shop_id,
+    shop_name: r.shop_name,
+    shop_open: r.shop_open,
+    distance_km: km(r.distance_m ?? null),
+    delivers: r.delivers,
+  };
+}
+
+function remember(ctx: ToolContext, ids: string[]) {
+  for (const id of ids) {
+    if (ctx.shown.size >= MAX_SHOWN) return;
+    ctx.shown.add(id);
+  }
+}
+
 export async function runTool(
   supabase: SupabaseClient<Database>,
   name: string,
   input: unknown,
   location: Point | null,
-  actions: CartAction[],
+  ctx: ToolContext,
 ): Promise<unknown> {
   const args = (input && typeof input === "object" ? input : {}) as Record<
     string,
@@ -101,20 +131,31 @@ export async function runTool(
       });
       if (error) return { error: "search_failed" };
 
+      const rows = data ?? [];
+      if (rows.length > 0) {
+        remember(
+          ctx,
+          rows.map((r) => r.product_id),
+        );
+        return { location_used: Boolean(location), results: rows.map(mapRow) };
+      }
+
+      // No direct match: let the model match spelling or script itself
+      const { data: catalog } = await supabase.rpc("browse_products", {
+        p_lat: location?.lat,
+        p_lng: location?.lng,
+      });
+      const items = (catalog ?? []) as Row[];
+      remember(
+        ctx,
+        items.map((r) => r.product_id),
+      );
+
       return {
         location_used: Boolean(location),
-        results: (data ?? []).map((r) => ({
-          product_id: r.product_id,
-          product: r.product_name,
-          price_taka: r.price,
-          unit: r.unit,
-          in_stock: r.in_stock,
-          shop_id: r.shop_id,
-          shop_name: r.shop_name,
-          shop_open: r.shop_open,
-          distance_km: km(r.distance_m ?? null),
-          delivers: r.delivers,
-        })),
+        results: [],
+        note: "No direct match for this keyword. The catalog lists available products. If one clearly matches what the user wants (the same product written in another script or spelling), use it. Otherwise say nothing matched.",
+        catalog: items.map(mapRow),
       };
     }
 
@@ -150,8 +191,13 @@ export async function runTool(
         .limit(30);
       if (error) return { error: "lookup_failed" };
 
+      const rows = data ?? [];
+      remember(
+        ctx,
+        rows.map((p) => p.id),
+      );
       return {
-        products: (data ?? []).map((p) => ({
+        products: rows.map((p) => ({
           product_id: p.id,
           product: p.name,
           price_taka: p.price,
@@ -163,7 +209,7 @@ export async function runTool(
     }
 
     case "add_to_cart":
-      return executeAddToCart(supabase, args, location, actions);
+      return executeAddToCart(supabase, args, location, ctx.actions);
 
     default:
       return { error: "unknown_tool" };

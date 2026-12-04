@@ -5,11 +5,13 @@ export type ChatMsg = {
   role: "user" | "assistant";
   content: string;
   cart?: CartResult[];
+  shown?: string[];
 };
 export type NewMsg = {
   role: "user" | "assistant";
   content: string;
   cart?: CartResult[];
+  shown?: string[];
 };
 export type Chat = {
   id: string;
@@ -79,6 +81,17 @@ function cleanCart(value: unknown): CartResult[] | undefined {
   return out.length > 0 ? out : undefined;
 }
 
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function cleanShown(value: unknown): string[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const ids = value
+    .filter((v): v is string => typeof v === "string" && UUID_RE.test(v))
+    .slice(0, 15);
+  return ids.length > 0 ? ids : undefined;
+}
+
 export function parseStore(raw: string | null): ChatStore {
   if (!raw) return EMPTY;
   try {
@@ -107,6 +120,7 @@ export function parseStore(raw: string | null): ChatStore {
           role: m.role,
           content: m.content,
           cart: cleanCart(m.cart),
+          shown: cleanShown(m.shown),
         }))
         .slice(-MAX_MSGS);
       chats.push({
@@ -180,6 +194,7 @@ export function appendMessages(
     role: m.role,
     content: m.content.slice(0, 4000),
     cart: m.cart,
+    shown: m.shown,
   }));
 
   const updated: Chat = {

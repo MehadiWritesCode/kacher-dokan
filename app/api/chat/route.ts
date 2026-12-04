@@ -1,8 +1,14 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { systemPrompt } from "@/lib/chat/prompt";
-import { TOOLS, runTool, type Point } from "@/lib/chat/tools";
-import type { CartAction } from "@/types";
+import {
+  MAX_SHOWN,
+  TOOLS,
+  runTool,
+  type Point,
+  type ToolContext,
+} from "@/lib/chat/tools";
+import { first } from "@/lib/utils/relation";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -12,6 +18,8 @@ const MODEL = process.env.GROQ_MODEL ?? "llama-3.3-70b-versatile";
 const MAX_TURNS = 10;
 const MAX_CHARS = 500;
 const MAX_STEPS = 4;
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
 
@@ -69,11 +77,47 @@ function parseBody(body: unknown) {
     location = { lat: loc.lat, lng: loc.lng };
   }
 
+  // Only ids are accepted from the client; names and prices are re-read below
+  const shown: string[] = [];
+  if (Array.isArray(b.shown)) {
+    for (const v of b.shown.slice(0, MAX_SHOWN)) {
+      if (typeof v === "string" && UUID.test(v) && !shown.includes(v)) {
+        shown.push(v);
+      }
+    }
+  }
+
   return {
     messages,
     location,
+    shown,
     locale: b.locale === "en" ? ("en" as const) : ("bn" as const),
   };
+}
+
+type Supabase = Awaited<ReturnType<typeof createClient>>;
+
+// Re-reads products from the database, so the client can't inject text
+async function loadKnown(supabase: Supabase, ids: string[]): Promise<string> {
+  if (ids.length === 0) return "";
+
+  const { data } = await supabase
+    .from("products")
+    .select("id, name, price, unit, in_stock, shop_id, shops(name)")
+    .in("id", ids);
+  if (!data || data.length === 0) return "";
+
+  return JSON.stringify(
+    data.map((p) => ({
+      product_id: p.id,
+      product: p.name,
+      price_taka: p.price,
+      unit: p.unit,
+      in_stock: p.in_stock,
+      shop_id: p.shop_id,
+      shop_name: first(p.shops)?.name ?? null,
+    })),
+  );
 }
 
 async function callGroq(messages: GroqMessage[]): Promise<GroqResponse> {
@@ -86,7 +130,7 @@ async function callGroq(messages: GroqMessage[]): Promise<GroqResponse> {
     body: JSON.stringify({
       model: MODEL,
       max_tokens: 700,
-      temperature: 0.3,
+      temperature: 0.1,
       messages,
       tools: TOOLS,
       tool_choice: "auto",
@@ -139,12 +183,15 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "rate_limited" }, { status: 429 });
   }
 
+  const known = await loadKnown(supabase, parsed.shown);
+
   const messages: GroqMessage[] = [
     {
       role: "system",
       content: systemPrompt({
         hasLocation: parsed.location !== null,
         locale: parsed.locale,
+        known,
       }),
     },
     ...parsed.messages.map(
@@ -152,10 +199,16 @@ export async function POST(request: NextRequest) {
     ),
   ];
 
-  // Validated cart additions; the browser applies them to the local cart
-  const actions: CartAction[] = [];
+  // Validated cart additions and the products this turn showed to the user
+  const ctx: ToolContext = { actions: [], shown: new Set() };
   const addedText =
     parsed.locale === "bn" ? "কার্টে যোগ করা হয়েছে।" : "Added to your cart.";
+  const done = (reply: string) =>
+    NextResponse.json({
+      reply,
+      actions: ctx.actions,
+      shown: [...ctx.shown],
+    });
 
   try {
     for (let step = 0; step < MAX_STEPS; step++) {
@@ -167,8 +220,8 @@ export async function POST(request: NextRequest) {
 
       if (toolCalls.length === 0) {
         const reply = (choice.message.content ?? "").trim();
-        if (!reply && actions.length === 0) break;
-        return NextResponse.json({ reply: reply || addedText, actions });
+        if (!reply && ctx.actions.length === 0) break;
+        return done(reply || addedText);
       }
 
       messages.push({
@@ -188,7 +241,7 @@ export async function POST(request: NextRequest) {
                 call.function.name,
                 safeArgs(call.function.arguments),
                 parsed.location,
-                actions,
+                ctx,
               ),
             ),
           }),
@@ -198,9 +251,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Steps ran out after items were already validated: still deliver them
-    if (actions.length > 0) {
-      return NextResponse.json({ reply: addedText, actions });
-    }
+    if (ctx.actions.length > 0) return done(addedText);
   } catch (err) {
     if (err instanceof RateLimitedError) {
       return NextResponse.json({ error: "rate_limited" }, { status: 429 });

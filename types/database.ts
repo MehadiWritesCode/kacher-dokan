@@ -24,6 +24,7 @@ export type Database = {
           location: unknown
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           details: string
@@ -56,6 +57,7 @@ export type Database = {
         Row: {
           domain: string
         }
+        ComputedFields: never
         Insert: {
           domain: string
         }
@@ -70,6 +72,7 @@ export type Database = {
           id: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: never
@@ -95,6 +98,7 @@ export type Database = {
           shop_id: string
           shop_unread: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           customer_cleared_at?: string | null
@@ -144,6 +148,7 @@ export type Database = {
           id: string
           sender_id: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           conversation_id: string
@@ -184,6 +189,7 @@ export type Database = {
           product_name: string
           qty: number
         }
+        ComputedFields: never
         Insert: {
           id?: string
           order_id: string
@@ -232,6 +238,7 @@ export type Database = {
           status: Database["public"]["Enums"]["order_status"]
           total: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           customer_id: string
@@ -291,6 +298,7 @@ export type Database = {
           stock_qty: number | null
           unit: string
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           created_at?: string
@@ -335,6 +343,7 @@ export type Database = {
           phone: string | null
           role: Database["public"]["Enums"]["user_role"]
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           full_name?: string | null
@@ -358,6 +367,7 @@ export type Database = {
           shop_id: string
           weekday: number
         }
+        ComputedFields: never
         Insert: {
           close_time: string
           open_time: string
@@ -397,6 +407,7 @@ export type Database = {
           review_note: string | null
           reviewed_at: string | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           created_at?: string
@@ -447,6 +458,7 @@ export type Database = {
           srid: number
           srtext: string | null
         }
+        ComputedFields: never
         Insert: {
           auth_name?: string | null
           auth_srid?: number | null
@@ -475,6 +487,7 @@ export type Database = {
           srid: number | null
           type: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       geometry_columns: {
@@ -487,6 +500,7 @@ export type Database = {
           srid: number | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           coord_dimension?: number | null
           f_geometry_column?: unknown
@@ -517,8 +531,14 @@ export type Database = {
         Args: { col: string; tbl: unknown }
         Returns: unknown
       }
-      _postgis_pgsql_version: { Args: never; Returns: string }
-      _postgis_scripts_pgsql_version: { Args: never; Returns: string }
+      _postgis_pgsql_version: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      _postgis_scripts_pgsql_version: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       _postgis_selectivity: {
         Args: { att_name: string; geom: unknown; mode?: string; tbl: unknown }
         Returns: number
@@ -637,7 +657,7 @@ export type Database = {
             Returns: string
           }
       admin_list_shops: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           address: string
           created_at: string
@@ -659,12 +679,33 @@ export type Database = {
           reviewed_at: string
         }[]
       }
-      become_shopkeeper: { Args: never; Returns: undefined }
+      become_shopkeeper: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      browse_products: {
+        Args: { p_lat?: number; p_lng?: number }
+        Returns: {
+          delivers: boolean
+          distance_m: number
+          in_stock: boolean
+          price: number
+          product_id: string
+          product_name: string
+          shop_id: string
+          shop_name: string
+          shop_open: boolean
+          unit: string
+        }[]
+      }
       cancel_my_order: { Args: { p_id: string }; Returns: undefined }
       clear_conversation: { Args: { p_id: string }; Returns: undefined }
-      consume_chat_quota: { Args: never; Returns: boolean }
+      consume_chat_quota: { Args: Record<PropertyKey, never>; Returns: boolean }
       delete_my_address: { Args: { p_id: string }; Returns: undefined }
-      disablelongtransactions: { Args: never; Returns: string }
+      disablelongtransactions: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       dropgeometrycolumn:
         | {
             Args: {
@@ -695,7 +736,10 @@ export type Database = {
           }
         | { Args: { schema_name: string; table_name: string }; Returns: string }
         | { Args: { table_name: string }; Returns: string }
-      enablelongtransactions: { Args: never; Returns: string }
+      enablelongtransactions: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       equals: { Args: { geom1: unknown; geom2: unknown }; Returns: boolean }
       geometry: { Args: { "": string }; Returns: unknown }
       geometry_above: {
@@ -808,7 +852,7 @@ export type Database = {
         }[]
       }
       get_my_shop: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           address: string
           delivery_radius_m: number
@@ -844,11 +888,11 @@ export type Database = {
           name: string
         }[]
       }
-      gettransactionid: { Args: never; Returns: unknown }
+      gettransactionid: { Args: Record<PropertyKey, never>; Returns: unknown }
       hook_block_disposable_email: { Args: { event: Json }; Returns: Json }
-      is_admin: { Args: never; Returns: boolean }
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       list_conversations: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           as_shop: boolean
           customer_name: string
@@ -862,7 +906,7 @@ export type Database = {
         }[]
       }
       list_my_addresses: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           details: string
           id: string
@@ -872,12 +916,15 @@ export type Database = {
           lng: number
         }[]
       }
-      longtransactionsenabled: { Args: never; Returns: boolean }
+      longtransactionsenabled: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       mark_conversation_read: {
         Args: { p_conversation_id: string }
         Returns: undefined
       }
-      my_unread_count: { Args: never; Returns: number }
+      my_unread_count: { Args: Record<PropertyKey, never>; Returns: number }
       nearby_shops: {
         Args: { user_lat: number; user_lng: number }
         Returns: {
@@ -918,21 +965,60 @@ export type Database = {
         Args: { geomcolumn: string; geomschema: string; geomtable: string }
         Returns: string
       }
-      postgis_extensions_upgrade: { Args: never; Returns: string }
-      postgis_full_version: { Args: never; Returns: string }
-      postgis_geos_version: { Args: never; Returns: string }
-      postgis_lib_build_date: { Args: never; Returns: string }
-      postgis_lib_revision: { Args: never; Returns: string }
-      postgis_lib_version: { Args: never; Returns: string }
-      postgis_libjson_version: { Args: never; Returns: string }
-      postgis_liblwgeom_version: { Args: never; Returns: string }
-      postgis_libprotobuf_version: { Args: never; Returns: string }
-      postgis_libxml_version: { Args: never; Returns: string }
-      postgis_proj_version: { Args: never; Returns: string }
-      postgis_scripts_build_date: { Args: never; Returns: string }
-      postgis_scripts_installed: { Args: never; Returns: string }
-      postgis_scripts_released: { Args: never; Returns: string }
-      postgis_svn_version: { Args: never; Returns: string }
+      postgis_extensions_upgrade: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      postgis_full_version: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      postgis_geos_version: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      postgis_lib_build_date: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      postgis_lib_revision: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      postgis_lib_version: { Args: Record<PropertyKey, never>; Returns: string }
+      postgis_libjson_version: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      postgis_liblwgeom_version: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      postgis_libprotobuf_version: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      postgis_libxml_version: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      postgis_proj_version: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      postgis_scripts_build_date: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      postgis_scripts_installed: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      postgis_scripts_released: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      postgis_svn_version: { Args: Record<PropertyKey, never>; Returns: string }
       postgis_type_name: {
         Args: {
           coord_dimension: number
@@ -941,8 +1027,11 @@ export type Database = {
         }
         Returns: string
       }
-      postgis_version: { Args: never; Returns: string }
-      postgis_wagyu_version: { Args: never; Returns: string }
+      postgis_version: { Args: Record<PropertyKey, never>; Returns: string }
+      postgis_wagyu_version: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       save_my_address: {
         Args: {
           p_default?: boolean

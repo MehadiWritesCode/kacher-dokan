@@ -153,6 +153,16 @@ export default function ChatWidget({ userId }: { userId: string | null }) {
     setError("");
     setInput("");
 
+    // Products the assistant found earlier in this chat, so "add it" works
+    const shown = [
+      ...new Set(
+        messages
+          .filter((m) => m.role === "assistant")
+          .slice(-3)
+          .flatMap((m) => m.shown ?? []),
+      ),
+    ].slice(0, 15);
+
     const history = [...messages, { role: "user" as const, content: text }]
       .slice(-10)
       .map(({ role, content }) => ({ role, content }));
@@ -168,11 +178,13 @@ export default function ChatWidget({ userId }: { userId: string | null }) {
         body: JSON.stringify({
           messages: history,
           location: saved ? { lat: saved.lat, lng: saved.lng } : null,
+          shown,
           locale,
         }),
       });
       const data = (await res.json().catch(() => null)) as {
         reply?: string;
+        shown?: unknown;
         actions?: unknown;
       } | null;
 
@@ -189,15 +201,20 @@ export default function ChatWidget({ userId }: { userId: string | null }) {
         return;
       }
 
-      // The server only validates; this puts the items into the local cart
-      const cart = applyCartActions(data.actions);
-
       // Goes to the chat that asked, even if the user switched meanwhile
+      const cart = applyCartActions(data.actions);
+      const shownNow = Array.isArray(data.shown)
+        ? data.shown
+            .filter((v): v is string => typeof v === "string")
+            .slice(0, 15)
+        : [];
+
       append(chatId, [
         {
           role: "assistant",
           content: data.reply,
           cart: cart.length > 0 ? cart : undefined,
+          shown: shownNow.length > 0 ? shownNow : undefined,
         },
       ]);
     } catch {
